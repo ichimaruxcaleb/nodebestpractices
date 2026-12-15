@@ -1,78 +1,37 @@
-# Test error flows using your favorite test framework
+# 使用您喜欢的测试框架测试错误流
 
-### One Paragraph Explainer
 
-Testing ‘happy’ paths is no better than testing failures. Good testing code coverage demands to test exceptional paths. Otherwise, there is no trust that exceptions are indeed handled correctly. Every unit testing framework, like [Mocha](https://mochajs.org/) & [Chai](http://chaijs.com/), supports exception testing (code examples below). If you find it tedious to test every inner function and exception you may settle with testing only REST API HTTP errors.
+### 一段解释
 
-### Code example: ensuring the right exception is thrown using Mocha & Chai
+测试‘正确’路径并不比测试失败更好。良好的测试代码覆盖率要求测试异常路径。否则，异常确实被处理正确是不可信的。每个单元测试框架，如[Mocha](https://mochajs.org/) & [Chai](http://chaijs.com/)，都支持异常测试（请看下面的代码示例）。如果您觉得测试每个内部函数和异常都很乏味，那么您可以只测试REST API HTTP错误。
 
-<details>
-<summary><strong>Javascript</strong></summary>
+
+
+### 代码示例: 使用 Mocha & Chai 确保正确的异常被抛出
 
 ```javascript
 describe("Facebook chat", () => {
-  it("Notifies on new chat message", () => {
-    const chatService = new chatService();
-    chatService.participants = getDisconnectedParticipants();
-    expect(chatService.sendMessage.bind({ message: "Hi" })).to.throw(ConnectionError);
-  });
+ it("Notifies on new chat message", () => {
+ var chatService = new chatService();
+ chatService.participants = getDisconnectedParticipants();
+ expect(chatService.sendMessage.bind({message: "Hi"})).to.throw(ConnectionError);
+ });
 });
+
 ```
 
-</details>
-
-### Code example: ensuring API returns the right HTTP error code and log properly
-
-<details>
-<summary><strong>Javascript</strong></summary>
+### 代码示例: 确保 API 返回正确的 HTTP 错误码
 
 ```javascript
-test("When exception is throw during request, Then logger reports the mandatory fields", async () => {
-  //Arrange
-  const orderToAdd = {
-    userId: 1,
-    productId: 2,
-  };
+it("Creates new Facebook group", function (done) {
+ var invalidGroupInfo = {};
+ httpRequest({method: 'POST', uri: "facebook.com/api/groups", resolveWithFullResponse: true, body: invalidGroupInfo, json: true
+ }).then((response) => {
+ //oh no if we reached here than no exception was thrown
+ }).catch(function (response) {
+ expect(400).to.equal(response.statusCode);
+ done();
+ });
+ });
 
-  sinon
-    .stub(OrderRepository.prototype, "addOrder")
-    .rejects(new AppError("saving-failed", "Order could not be saved", 500));
-  const loggerDouble = sinon.stub(logger, "error");
-
-  //Act
-  const receivedResponse = await axiosAPIClient.post("/order", orderToAdd);
-
-  //Assert
-  expect(receivedResponse.status).toBe(500);
-  expect(loggerDouble.lastCall.firstArg).toMatchObject({
-    name: "saving-failed",
-    status: 500,
-    stack: expect.any(String),
-    message: expect.any(String),
-  });
-});
 ```
-
-</details>
-
-### Code example: ensuring that are uncaught exceptions are handled as well
-
-<details>
-<summary><strong>Javascript</strong></summary>
-
-```javascript
-test("When unhandled exception is throw, Then the logger reports correctly", async () => {
-  //Arrange
-  await api.startWebServer();
-  const loggerDouble = sinon.stub(logger, "error");
-  const errorToThrow = new Error("An error that wont be caught 😳");
-
-  //Act
-  process.emit("uncaughtException", errorToThrow);
-
-  // Assert
-  expect(loggerDouble.calledWith(errorToThrow));
-});
-```
-
-</details>

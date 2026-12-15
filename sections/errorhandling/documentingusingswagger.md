@@ -1,52 +1,16 @@
-# Document API errors using OpenAPI Specification (earlier known as Swagger) or GraphQL
+# 使用Swagger对API错误文档化
 
-### One Paragraph Explainer
 
-REST APIs return results using HTTP status codes, it’s absolutely required for the API user to be aware not only about the API schema but also about potential errors – the caller may then catch an error and tactfully handle it. For example, your API documentation might state in advance that HTTP status 409 is returned when the customer name already exists (assuming the API register new users) so the caller can correspondingly render the best UX for the given situation. OpenAPI (eka Swagger) is a standard that defines the schema of API documentation offering an eco-system of tools that allow creating documentation easily online, see print screens below
+### 一段解释
 
-If you have already adopted GraphQL for your API endpoints, your schema already contains strict guarantees as to what errors should look like ([outlined in the spec](https://facebook.github.io/graphql/June2018/#sec-Errors)) and how they should be handled by your client-side tooling. In addition, you can also supplement them with comment-based documentation.
+REST API使用HTTP代码返回结果, API用户不仅绝对需要了解API schema, 而且还要注意潜在错误 – 调用方可能会捕获错误并巧妙地处理它。例如, 您的api文档可能提前指出, 当客户名称已经存在时, HTTP状态409将返回 (假设api注册新用户), 因此调用方可以相应地呈现给定情况下的最佳UX。Swagger是一个标准, 它定义了 API 文档的schema, 提供了一个生态系统的工具, 允许在线轻松创建文档, 请参阅下面的打印屏幕。
 
-### GraphQL Error Example
+### 博客引用: "您必须告诉您的调用者什么错误可能发生"
+ 摘自博客 Joyent, 对于关键字 “Node.JS logging” ， 排名第一
+ 
+ > 我们已经讨论了如何处理错误, 但是在编写新函数时, 如何将错误传递给调用您的函数的代码？
+...如果你不知道会发生什么错误或者不知道他们的意思, 那么你的程序就不可能是正确的, 除非是偶然的。所以, 如果你正在写一个新的函数, 你必须告诉你的调用者什么错误可以发生, 它们的意思是什么…
 
-> This example uses [SWAPI](https://graphql.org/swapi-graphql), the Star Wars API.
-
-```graphql
-# should fail because id is not valid
-{
-  film(id: "1ZmlsbXM6MQ==") {
-    title
-  }
-}
-```
-
-```json
-{
-  "errors": [
-    {
-      "message": "No entry in local cache for https://swapi.co/api/films/.../",
-      "locations": [
-        {
-          "line": 2,
-          "column": 3
-        }
-      ],
-      "path": [
-        "film"
-      ]
-    }
-  ],
-  "data": {
-    "film": null
-  }
-}
-```
-
-### Blog Quote: "You have to tell your callers what errors can happen"
-
-From the blog Joyent, ranked 1 for the keywords “Node.js logging”
-
- > We’ve talked about how to handle errors, but when you’re writing a new function, how do you deliver errors to the code that called your function? …If you don’t know what errors can happen or don’t know what they mean, then your program cannot be correct except by accident. So if you’re writing a new function, you have to tell your callers what errors can happen and what they mean…
-
-### Useful Tool: Swagger Online Documentation Creator
-
-![Swagger API Scheme](../../assets/images/swaggerDoc.png "API error handling")
+ 
+ ### 有用的工具: Swagger 在线文档创建工具
+![alt text](../../assets/images/swaggerDoc.png "API error handling")

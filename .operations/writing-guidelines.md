@@ -1,31 +1,31 @@
-# Our content writing manifest
+# 我们创作内容的准则
 
-How we enhance the reading and learning experience for our visitors.
+提高访问者的阅读和学习体验
 
-## 1. Simple is better than better
+## 1. 越简单越好
 
-Making it easy to read and absorb knowledge is our mission, we curate content. As such we focus on transforming complex and exhausting topics into a simplified list, trade overloaded information with shortened and less-accurate details, avoid ‘flammable’ and controversial topics and escape subjective ideas in favor of generally accepted practices.
+我们的使命，是使知识更易于理解与吸收。因此，我们专注于将复杂和无趣的话题转化为一个简化的清单，用简短但细节相对不精确的列表，去避免超负荷的信息量。同时避免涉及”易爆炸“和有争议的话题。摆脱主观观点，赞成普遍接受的实践。
 
-## 2. Be evidence-based and reliable
+## 2. 基于证据且可靠
 
-Our readers should have great confidence that the content they skim through is reliable. We achieve this by including evidence like references, data and other resources available to this topic. Practically, strive to include quotes from reliable sources, show benchmarks, related design patterns or any scientific measure to prove your claims.
+我们应使得我们的内容能让读者充分信任其可靠性。为实现这一点，我们加入引用、数据和与主题相关的其他资源。实践上，通过努力包括来自可靠来源的引用话语，展示基准测试结果、相关的设计模式，或采用任何其他的科学手段以证明您的主张。
 
-## 3. MECE (Mutually Exclusive and Collectively Exhaustive)
+## 3. MECE（不重不漏）
 
-Apart from the content being greatly edited and reliable, skimming through it should also provide full coverage of the topic. No important sub-topic should be left out.
+除了要精心编写和可靠，一个话题应该做到略读它之后能涉及到该话题的全部知识。任何重要的子话题都不能遗漏。
 
-## 4. Consistent formatting
+## 4. 一致的格式
 
-The content is presented using fixed templates. Any future content must conform to the same template. If you wish to add new bullets copy a bullet format from an existing bullet and extend it to your needs. For additional information please view [this template](../sections/template.md).
+内容是使用固定模板显示的。任何新的内容都必须遵守这一模板。如果希望添加新项目符号，请从现有项目符号复制项目符号格式，并将其扩展以满足您的需要。有关其他信息，请查看[模版](../sections/template.md)
 
-## 5. It's About Node.js
+## 5. Node.js 相关
 
-Each advice should be related directly to Node.js and not to software development in general. When we advise to implement generic pattern/rule in Node.js, the content should focus on the Node implementation. For example, when we advise to sanitize all requests input for security reasons, Node-lingo should be used - ‘Use middleware to sanitize request input’. If an item has no specific implementation in Node.js (e.g. it looks the same in Python & Java) - include it within a generic container item, see item 6.5 for example.
+每个建议都应直接与 Node.js 相关，而不能仅仅是一般的软件开发。当我们建议在 Node.js 中实现通用的模式/规则时，内容应该集中在 Node 的实现上。例如，当我们建议将所有请求的输入为了安全原因进行处理时，应使用 Node 行话——‘使用中间件来处理请求输入’，如果一个条目在 Node.js 中没有具体特别的实现（e.g. 在 Python 或 Java 中看起来一样）——则将其包含在一个通用的容器条目，例子请查看条目 6.5。
 
-## 6. Leading vendors only
+## 6. 仅限主要的厂商
 
-Sometimes it's useful to include names of vendors that can address certain challenges and problems like npm packages, open source tools or even commercial products. To avoid overwhelmingly long lists or recommending non-reputable and unstable projects, we came up with the following rules:
+有时, 为解决某些问题和挑战，可以包含一些软件 (如 npm 软件包、开源工具甚至商业产品) 的厂商名。为了避免极长的列表，或推荐信誉不好或不稳定的项目，我们提出了以下规则：
 
-- Only the top 3 vendors should be recommended – a vendor that appears in the top 3 results of a search engine (Google or GitHub sorted by popularity) for a given relevant keyword can be included in our recommendation.
-- If it’s a npm package it must also be downloaded at least 750 times a day on average.
-- If it’s an open-source project, it must have been updated at least once in the last 6 months.
+-	只有排名前 3 的厂商应该被推荐 – 对于一个给定的相关关键词，如果某个厂商出现在搜索引擎结果中排名前3（谷歌或 GitHub 通过人气排序），那么它可以包含在我们的推荐里。
+-	如果它是一个 npm 包，平均日下载量应至少 750 次。
+-	如果它是一个开源项目，在过去的 6 个月里必须至少更新过一次。

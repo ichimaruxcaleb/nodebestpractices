@@ -1,63 +1,29 @@
-#  Limit concurrent requests using a balancer or a middleware
+# 通过平衡器或者中间件限制并发请求
 
-### One Paragraph Explainer
+### 一段解释
 
-Rate limiting should be implemented in your application to protect a Node.js application from being overwhelmed by too many requests at the same time. Rate limiting is a task best performed with a service designed for this task, such as nginx, however it is also possible with [rate-limiter-flexible](https://www.npmjs.com/package/rate-limiter-flexible) package or middleware such as [express-rate-limiter](https://www.npmjs.com/package/express-rate-limit) for Express.js applications.
- 
-  ### Code example: pure Node.js app with [rate-limiter-flexible](https://www.npmjs.com/package/rate-limiter-flexible)
- 
-  ```javascript
- const http = require('http');
- const IoRedis = require('ioredis');
- const { RateLimiterRedis } = require('rate-limiter-flexible');
- 
- const redisClient = new IoRedis({ enableOfflineQueue: false });
+你的Node.js应用程序应该实现限流，以此来保护它不会因为同一时间太多请求而崩溃。限流就是一个任务，需要一个专门为此设计的服务来辅助才能达到最佳的执行效果，比如nginx，但是通过应用程序中间件也可以实现，比如[express-rate-limiter](https://www.npmjs.com/package/express-rate-limit)。
 
- // Maximum 20 requests per second
- const rateLimiter = new RateLimiterRedis({
-   storeClient: redisClient,
-   points: 20,
-   duration: 1,
-   blockDuration: 2, // block for 2 seconds if consumed more than 20 points per second
- });
+### 代码示例：Express对某些路由使用限流中间件
 
- http.createServer(async (req, res) => {
-    try {
-    const rateLimiterRes = await rateLimiter.consume(req.socket.remoteAddress);
-    // Some app logic here
+使用[express-rate-limiter](https://www.npmjs.com/package/express-rate-limit)模块
 
-    res.writeHead(200);
-    res.end();
-    } catch {
-    res.writeHead(429);
-    res.end('Too Many Requests');
-    }
- })
-   .listen(3000);
- ```
-
-You can find [more examples in the documentation](https://github.com/animir/node-rate-limiter-flexible/wiki/Overall-example).
-
-### Code example: Express rate limiting middleware for certain routes
-
-Using [express-rate-limiter](https://www.npmjs.com/package/express-rate-limit) npm package
-
-```javascript
+``` javascript
 const RateLimit = require('express-rate-limit');
-// important if behind a proxy to ensure client IP is passed to req.ip
-app.enable('trust proxy'); 
- 
+// 如果请求需要经过代理，确保客户端IP能够传给req.ip这一点非常重要
+app.enable('trust proxy');
+
 const apiLimiter = new RateLimit({
-  windowMs: 15*60*1000, // 15 minutes
+  windowMs: 15*60*1000, // 15分钟
   max: 100,
 });
- 
-// only apply to requests that begin with /user/
+
+// 仅应用于以/user/开头的请求
 app.use('/user/', apiLimiter);
 ```
 
-### What Other Bloggers Say
+### 其他博主的看法
 
-From the [NGINX blog](https://www.nginx.com/blog/rate-limiting-nginx/):
-> Rate limiting can be used for security purposes, for example to slow down brute‑force password‑guessing attacks. It can help protect against DDoS attacks by limiting the incoming request rate to a value typical for real users, and (with logging) identify the targeted URLs. More generally, it is used to protect upstream application servers from being overwhelmed by too many user requests at the same time.
+摘自 [NGINX 博客](https://www.nginx.com/blog/rate-limiting-nginx/):
 
+> 限流可以是出于安全考虑，比如用于降低暴力破解密码攻击的风险。可以通过限制输入请求速率在某个基于真实用户的特定值来防止DDOS攻击，这对分析（通过日志）特定的URLs也有一定的帮助。但通常情况下，限流是用来保护上游应用程序不会因为同一时间太多请求而崩溃。

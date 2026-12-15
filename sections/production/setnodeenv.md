@@ -1,40 +1,37 @@
-# Set NODE_ENV = production
+# 配置环境变量 NODE_ENV = production
 
 <br/><br/>
 
-### One Paragraph Explainer
 
-Process environment variables is a set of key-value pairs made available to any running program, usually for configuration purposes. Though any variables can be used, Node encourages the convention of using a variable called NODE_ENV to flag whether we’re in production right now. This determination allows components to provide better diagnostics during development, for example by disabling caching or emitting verbose log statements. Any modern deployment tool – Chef, Puppet, CloudFormation, others – support setting environment variables during deployment
+### 一段解释
+
+进程的环境变量是一组键值对，可用于任何运行程序，通常用于配置。虽然可以使用其他任何变量，但Node鼓励使用一个名为NODE_ENV的变量来标记我们是否正在开发。这一决定允许组件在开发过程中能提供更好的诊断，例如禁用缓存或发出冗长的日志语句。任何现代部署工具 — Chef、Puppet、CloudFormation等 — 在部署时都支持设置环境变量。
 
 <br/><br/>
 
-### Code example: Setting and reading the NODE_ENV environment variable
 
-```shell script
-// Setting environment variables in bash before starting the node process
-$ NODE_ENV=development
-$ node
-```
+### 代码实例：配置和读取NODE_ENV环境变量
 
 ```javascript
-// Reading the environment variable using code
-if (process.env.NODE_ENV === 'production')
+//在启动node进程前，在bash中设置环境变量
+$ NODE_ENV=development
+$ node
+ 
+//使用代码读取环境变量
+If(process.env.NODE_ENV === “production”)
     useCaching = true;
 ```
 
 <br/><br/>
 
-### What Other Bloggers Say
 
-From the blog [dynatrace](https://www.dynatrace.com/blog/the-drastic-effects-of-omitting-node_env-in-your-express-js-applications/):
-> ...In Node.js there is a convention to use a variable called NODE_ENV to set the current mode. We see that it, in fact, reads NODE_ENV and defaults to ‘development’ if it isn’t set. We clearly see that by setting NODE_ENV to production the number of requests Node.js can handle jumps by around two-thirds while the CPU usage even drops slightly. *Let me emphasize this: Setting NODE_ENV to production makes your application 3 times faster!*
+### 其他博主说了什么
+摘自这篇博客[dynatrace](https://www.dynatrace.com/blog/the-drastic-effects-of-omitting-node_env-in-your-express-js-applications/):
+> ...在node.js中有一个约定， 它使用名为NODE_ENV的变量来设置当前工作模式。我们看到它实际上是读取NODE_ENV，如果它没有设置，则默认为“development”。我们清楚的看到，通过设置NODE_ENV为production，node.js可以处理请求的数量可以提高大约三分之二，而CPU的使用率会略有下降。 *让我强调一下:设置NODE_ENV为production可以让你的应用程序快3倍!*
+
 
 ![NODE_ENV=production](../../assets/images/setnodeenv1.png "NODE_ENV=production")
 
-<br/><br/>
-
-
-From the Synk blog [10 best practices to containerize Node.js web applications with Docker](https://snyk.io/blog/10-best-practices-to-containerize-nodejs-web-applications-with-docker/#:~:text=Some%20frameworks%20and,As%20an%20example):
-> ...Some frameworks and libraries may only turn on the optimized configuration that is suited to production if that NODE_ENV environment variable is set to production. Putting aside our opinion on whether this is a good or bad practice for frameworks to take, it is important to know this.
 
 <br/><br/>
+

@@ -1,87 +1,58 @@
-# Catch unhandled promise rejections
+# 捕获未处理的promise rejections
+<br/><br/>
+
+
+### 一段解释
+
+通常，大部分的现代node.js/express应用代码运行在promise里 – 或者是在.then里处理，一个回调函数中，或者在一个catch块中。令人惊讶的是，除非开发者记得添加.catch语句，在这些地方抛出的错误都不会被uncaughtException事件处理程序来处理，然后消失掉。当未处理的rejection出现，node最近的版本增加了一个警告消息，尽管当事情出错的时候这可能有助于发现问题，但这显然不是一个适当的错误处理方法。简单明了的解决方案是永远不要忘记在每个promise链式调用中添加.catch语句，并重定向到一个集中的错误处理程序。然而，只在开发人员的规程上构建错误处理策略是有些脆弱的。因此，使用一个优雅的回调并订阅到process.on（'unhandledrejection'，callback）是高度推荐的 – 这将确保任何promise错误，如果不是本地处理，将在这处理。
 
 <br/><br/>
 
-### One Paragraph Explainer
-
-Typically, most of modern Node.js/Express application code runs within promises – whether within the .then handler, a function callback or in a catch block. Surprisingly, unless a developer remembered to add a .catch clause, errors thrown at these places are not handled by the uncaughtException event-handler and disappear.  Recent versions of Node added a warning message when an unhandled rejection pops, though this might help to notice when things go wrong but it's obviously not a proper error handling method. The straightforward solution is to never forget adding .catch clauses within each promise chain call and redirect to a centralized error handler. However, building your error handling strategy only on developer’s discipline is somewhat fragile. Consequently, it’s highly recommended using a graceful fallback and subscribe to `process.on('unhandledRejection', callback)` – this will ensure that any promise error, if not handled locally, will get its treatment.
-
-<br/><br/>
-
-### Code example: these errors will not get caught by any error handler (except unhandledRejection)
+### 代码示例: 这些错误将不会得到任何错误处理程序捕获（除unhandledrejection）
 
 ```javascript
-DAL.getUserById(1).then((johnSnow) => {
-  // this error will just vanish
-  if(johnSnow.isAlive === false)
-      throw new Error('ahhhh');
+DAL.getUserById(1).then((johnSnow) =>
+{
+  //this error will just vanish
+	if(johnSnow.isAlive == false)
+	    throw new Error('ahhhh');
 });
+
 ```
-
 <br/><br/>
-
-### Code example: Catching unresolved and rejected promises
-
-<details>
-<summary><strong>Javascript</strong></summary>
+### 代码示例: 捕获 unresolved 和 rejected 的 promise
 
 ```javascript
 process.on('unhandledRejection', (reason, p) => {
-  // I just caught an unhandled promise rejection,
-  // since we already have fallback handler for unhandled errors (see below),
-  // let throw and let him handle that
+  //我刚刚捕获了一个未处理的promise rejection, 因为我们已经有了对于未处理错误的后备的处理机制（见下面）, 直接抛出，让它来处理
   throw reason;
 });
-
 process.on('uncaughtException', (error) => {
-  // I just received an error that was never handled, time to handle it and then decide whether a restart is needed
+  //我刚收到一个从未被处理的错误，现在处理它，并决定是否需要重启应用
   errorManagement.handler.handleError(error);
   if (!errorManagement.handler.isTrustedError(error))
     process.exit(1);
 });
+
 ```
-</details>
-
-<details>
-<summary><strong>Typescript</strong></summary>
-
-```typescript
-process.on('unhandledRejection', (reason: string, p: Promise<any>) => {
-  // I just caught an unhandled promise rejection,
-  // since we already have fallback handler for unhandled errors (see below),
-  // let throw and let him handle that
-  throw reason;
-});
-
-process.on('uncaughtException', (error: Error) => {
-  // I just received an error that was never handled, time to handle it and then decide whether a restart is needed
-  errorManagement.handler.handleError(error);
-  if (!errorManagement.handler.isTrustedError(error))
-    process.exit(1);
-});
-```
-</details>
-
 <br/><br/>
-
-### Blog Quote: "If you can make a mistake, at some point you will"
-
- From the blog James Nelson
-
- > Let’s test your understanding. Which of the following would you expect to print an error to the console?
+### 博客引用: "如果你犯了错误，在某个时候你就会犯错误。"
+ 摘自 James Nelson 的博客
+ 
+ > 让我们测试一下您的理解。下列哪一项是您期望错误将会打印到控制台的？
 
 ```javascript
-Promise.resolve('promised value').then(() => {
-  throw new Error('error');
+Promise.resolve(‘promised value’).then(() => {
+  throw new Error(‘error’);
 });
 
-Promise.reject('error value').catch(() => {
-  throw new Error('error');
+Promise.reject(‘error value’).catch(() => {
+  throw new Error(‘error’);
 });
 
 new Promise((resolve, reject) => {
-  throw new Error('error');
+  throw new Error(‘error’);
 });
 ```
 
-> I don’t know about you, but my answer is that I’d expect all of them to print an error. However, the reality is that a number of modern JavaScript environments won’t print errors for any of them.The problem with being human is that if you can make a mistake, at some point you will. Keeping this in mind, it seems obvious that we should design things in such a way that mistakes hurt as little as possible, and that means handling errors by default, not discarding them.
+> 我不知道您的情况，但我的回答是我希望它们所有都能打印出一个错误。然而，现实是许多现代JavaScript环境不会为其中任何一个打印错误。做为人的问题是，如果你犯了错误，在某个时候你就会犯错误。记住这一点，很显然，我们应该设计这样一种方式，使错误尽可能少创造伤害，这意味着默认地处理错误，而不是丢弃错误。

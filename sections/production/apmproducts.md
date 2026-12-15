@@ -1,25 +1,26 @@
-# Sure user experience with APM products
+# 使用APM产品确保用户体验
 
 <br/><br/>
 
-### One Paragraph Explainer
 
-APM (application performance monitoring) refers to a family of products that aims to monitor application performance from end to end, also from the customer perspective. While traditional monitoring solutions focus on Exceptions and standalone technical metrics (e.g. error tracking, slow server endpoints, etc), in the real world our app might create disappointed users without any code exceptions, for example, if some middleware service performed real slow. APM products measure the user experience from end to end, for example, given a system that encompasses frontend UI and multiple distributed services – some APM products can tell how fast a transaction that spans multiple tiers last. It can tell whether the user experience is solid and point to the problem. This attractive offering comes with a relatively high price tag hence it’s recommended for large-scale and complex products that require going beyond straightforward monitoring.
+### 一段解释
+
+APM（应用程序性能监视）指的是一个产品系列, 目的是从端到端，也从客户的角度监控应用程序的性能。虽然传统的监控解决方案侧重于异常和独立的技术指标 (例如错误跟踪、检测慢速服务器节点等), 在现实世界中, 我们的应用程序可能会在没有任何代码异常的情况下让用户使用起来感到失望, 例如, 如果某些中间件服务执行得非常慢。APM 产品从端到端检测用户体验, 例如, 给定一个包含前端 UI 和多个分布式服务的系统 – 一些 APM 产品可以告诉您, 一个跨过多个层的事务的速度有多快。它可以判断用户体验是否可靠, 并指出问题所在。这种诱人的产品通常有一个相对较高的价格标签, 因此, 对于需要超越一般的监测的，大规模的和复杂的产品, 它们是值得推荐的。
 
 <br/><br/>
 
-### APM example – a commercial product that visualizes cross-service app performance
 
+### APM 示例 – 一种可视化显示跨服务应用性能的商业产品
 ![APM example](../../assets/images/apm1.png "APM example")
 
 <br/><br/>
 
-### APM example – a commercial product that emphasizes the user experience score
+### APM 示例 – 一种强调用户体验评分的商业产品
 
 ![APM example](../../assets/images/apm2.png "APM example")
 
 <br/><br/>
 
-### APM example – a commercial product that highlights slow code paths
+### APM 示例 – 一种突出显示慢速代码路径的商业产品
 
 ![APM example](../../assets/images/apm3.png "APM example")

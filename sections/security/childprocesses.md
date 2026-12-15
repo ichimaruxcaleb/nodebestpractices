@@ -1,31 +1,30 @@
-# Be cautious when working with child processes
+# 处理子进程时要谨慎
 
-### One Paragraph Explainer
+### 一段解释
 
-As great as child processes are, they should be used with caution. Passing in user input must be sanitized, if not avoided at all.
-The dangers of unsanitized input executing system-level logic are unlimited, reaching from remote code execution to the exposure of
-sensitive system data and even data loss. A check list of preparations could look like this
+尽管子进程非常棒, 但使用它们应该谨慎。如果无法避免传递用户输入，就必须经过脱敏处理。
+未经脱敏处理的输入执行系统级逻辑的危险是无限的, 从远程代码执行到暴露敏感的系统数据, 甚至数据丢失。准备工作的检查清单可能是这样的
 
-- avoid user input in every case, otherwise validate and sanitize it
-- limit the privileges of the parent and child processes using user/group identities
-- run your process inside of an isolated environment to prevent unwanted side-effects if the other preparations fail
+- 避免在每一种情况下的用户输入, 否则验证和脱敏处理
+- 使用user/group标识限制父进程和子进程的权限
+- 在隔离环境中运行进程, 以防止在其他准备工作失败时产生不必要的副作用
 
-### Code example: Dangers of unsanitized child process executions
+### 代码示例: 未脱敏处理子进程的危害
 
 ```javascript
 const { exec } = require('child_process');
 
 ...
 
-// as an example, take a script that takes two arguments, one of them is unsanitized user input
+// 例如, 以一个脚本为例, 它采用两个参数, 其中一个参数是未经脱敏处理的用户输入
 exec('"/path/to/test file/someScript.sh" --someOption ' + input);
 
-// -> imagine what could happen if the user simply enters something like '&& rm -rf --no-preserve-root /'
-// you'd be in for an unwanted surprise
+// -> 想象一下, 如果用户只是输入'&& rm -rf --no-preserve-root /'类似的东西, 会发生什么
+// 你会得到一个不想要的结果
 ```
 
-### Additional resources
+### 额外资源
 
-From the Node.js child process [documentation](https://nodejs.org/dist/latest-v8.x/docs/api/child_process.html#child_process_child_process_exec_command_options_callback):
+摘自Node.js child process [documentation](https://nodejs.org/dist/latest-v8.x/docs/api/child_process.html#child_process_child_process_exec_command_options_callback):
 
-> Never pass unsanitized user input to this function. Any input containing shell metacharacters may be used to trigger arbitrary command execution.
+> 切勿将未经脱敏处理的用户输入传递给此函数。任何包含shell元字符（metacharacters）的输入都可用于触发任意命令的执行。

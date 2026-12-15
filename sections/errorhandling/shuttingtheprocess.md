@@ -1,99 +1,54 @@
-# Exit the process gracefully when a stranger comes to town
+# 特殊情况产生时，优雅地退出服务
 
-### One Paragraph Explainer
 
-Somewhere within your code, an error handler object is responsible for deciding how to proceed when an error is thrown – if the error is trusted (i.e. operational error, see further explanation within best practice #3) then writing to log file might be enough. Things get hairy if the error is not familiar – this means that some component might be in a faulty state and all future requests are subject to failure. For example, assuming a singleton, stateful token issuer service that threw an exception and lost its state – from now it might behave unexpectedly and cause all requests to fail. Under this scenario, kill the process and use a ‘Restarter tool’ (like Forever, PM2, etc) to start over with a clean state.
+### 一段解释
 
-### Code example: deciding whether to crash
+在您的代码的某个地方，当一个错误抛出的时候，错误处理对象负责决定如何进行时 – 如果错误是可信的（即操作型错误，在最佳实践#3了解进一步的解释），写入日志文件可能是足够的。如果错误不熟悉，事情就变得棘手了 – 这意味着某些组件可能处于故障状态，所有将来的请求都可能失败。例如，假设一个单例（singleton）的，有状态的令牌发行者服务抛出异常并失去它的状态 — 从现在起，它可能会出现意外行为并导致所有请求失败。在这种情况下，杀进程，使用“重启”的工具（像Forever，PM2，等等）重新开始。
 
-<details>
-<summary><strong>Javascript</strong></summary>
+
+
+### 代码实例: 决定是否退出
 
 ```javascript
-// Assuming developers mark known operational errors with error.isOperational=true, read best practice #3
-process.on('uncaughtException', (error) => {
-  errorManagement.handler.handleError(error);
-  if(!errorManagement.handler.isTrustedError(error))
-    process.exit(1)
+//收到未捕获的异常时，决定是否要崩溃
+//如果开发人员标记已知的操作型错误使用：error.isOperational=true， 查看最佳实践 #3
+process.on('uncaughtException', function(error) {
+ errorManagement.handler.handleError(error);
+ if(!errorManagement.handler.isTrustedError(error))
+ process.exit(1)
 });
+ 
+ 
+//封装错误处理相关逻辑在集中的错误处理中
+function errorHandler(){
+ this.handleError = function (error) {
+ return logger.logError(err).then(sendMailToAdminIfCritical).then(saveInOpsQueueIfCritical).then(determineIfOperationalError);
+ }
+ 
+ this.isTrustedError = function(error)
+ {
+ return error.isOperational;
+ }
 
-// centralized error handler encapsulates error-handling related logic
-function errorHandler() {
-  this.handleError = (error) => {
-    return logger.logError(error)
-      .then(sendMailToAdminIfCritical)
-      .then(saveInOpsQueueIfCritical)
-      .then(determineIfOperationalError);
-  }
-
-  this.isTrustedError = (error) => {
-    return error.isOperational;
-  }
-}
 ```
-</details>
 
-<details>
-<summary><strong>Typescript</strong></summary>
 
-```typescript
-// Assuming developers mark known operational errors with error.isOperational=true, read best practice #3
-process.on('uncaughtException', (error: Error) => {
-  errorManagement.handler.handleError(error);
-  if(!errorManagement.handler.isTrustedError(error))
-    process.exit(1)
-});
+### 博客引用: "最好的方式是立即崩溃"
+摘自 博客：Joyent
+ 
+ > …从程序型错误中恢复过来的最好方法是立即崩溃。你应该使用一个重启助手来运行您的程序，它会在崩溃的情况下自动启动程序。当使用重启助手，崩溃是面对临时性的程序型错误时，恢复可靠的服务的最快的方法…
 
-// centralized error object that derives from Node’s Error
-export class AppError extends Error {
-  public readonly isOperational: boolean;
 
-  constructor(description: string, isOperational: boolean) {
-    super(description);
-    Object.setPrototypeOf(this, new.target.prototype); // restore prototype chain
-    this.isOperational = isOperational;
-    Error.captureStackTrace(this);
-  }
-}
+### 博客引用: "错误处理有三种流派"
+摘自 博客：JS Recipes
+ 
+ > …错误处理主要有三种流派:
+1. 让应用崩溃，并重启。
+2. 处理所有的错误，从不崩溃。
+3. 介于两者之间。
 
-// centralized error handler encapsulates error-handling related logic
-class ErrorHandler {
-  public async handleError(err: Error): Promise<void> {
-    await logger.logError(err);
-    await sendMailToAdminIfCritical();
-    await saveInOpsQueueIfCritical();
-    await determineIfOperationalError();
-  };
 
-  public isTrustedError(error: Error) {
-    if (error instanceof AppError) {
-      return error.isOperational;
-    }
-    return false;
-  }
-}
-
-export const handler = new ErrorHandler();
-```
-</details>
-
-### Blog Quote: "The best way is to crash"
-
-From the blog Joyent
-
-> …The best way to recover from programmer errors is to crash immediately. You should run your programs using a restarter that will automatically restart the program in the event of a crash. With a restarter in place, crashing is the fastest way to restore reliable service in the face of a transient programmer error…
-
-### Blog Quote: "There are three schools of thoughts on error handling"
-
-From the blog: JS Recipes
-
-> …There are primarily three schools of thoughts on error handling:
->1. Let the application crash and restart it.
->2. Handle all possible errors and never crash.
->3. A balanced approach between the two
-
-### Blog Quote: "No safe way to leave without creating some undefined brittle state"
-
-From Node.js official documentation
-
-> …By the very nature of how throw works in JavaScript, there is almost never any way to safely “pick up where you left off”, without leaking references, or creating some other sort of undefined brittle state. The safest way to respond to a thrown error is to shut down the process. Of course, in a normal web server, you might have many connections open, and it is not reasonable to abruptly shut those down because an error was triggered by someone else. The better approach is to send an error response to the request that triggered the error while letting the others finish in their normal time, and stop listening for new requests in that worker.
+### 博客引用: "不伴随着创建一些易碎的状态，是没有保险的方式退出"
+摘自 Node.JS 官方文档
+ 
+ > …就throw工作在JavaScript的本质而言，几乎没有任何方法可以安全地“在您丢下的地方捡起”，而不会泄漏引用，或者创建其他类型的未定义的易碎性状态。对抛出的错误作出响应的最安全的方法是关闭进程。当然，在一个普通的Web服务器中，可能有很多连接打开了，因为其他人触发了一个错误，所以突然关闭这些连接是不合理的。更好的方法是将错误响应发送给触发错误的请求，同时让其他人在正常时间内完成，并停止侦听该工作者的新请求。

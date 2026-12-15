@@ -1,10 +1,10 @@
-# Bootstrap container using node command instead of npm
+# 使用node命令而不是npm启动容器
 
-## One paragraph explainer
+## 一段解释
 
-We are used to see code examples where folks start their app using `CMD 'npm start'`. This is a bad practice. The `npm` binary will not forward signals to your app which prevents graceful shutdown [see](/sections/docker/graceful-shutdown.md). If you are using child-processes they won’t be cleaned up correctly in case of unexpected shutdown, leaving zombie processes on your host. `npm start` also results in having an extra process for no benefit. To start you app use `CMD ['node','server.js']`. If your app spawns child-processes also use `TINI` as an entrypoint.
+我们经常看到开发者使用`CMD 'npm start'`启动app的代码示例。这是一个不好的做法。因为`npm`不会向您的app转发信号（signals），这将阻止应用优雅关闭（graceful shutdown），（见[/sections/docker/graceful-shutdown.md]）。如果您使用了子进程（child-processes），在意外关闭时则无法正确清理它们，将僵尸进程留在主机上。同时，`npm start`也导致无意义的增加一个额外进程。使用`CMD ['node','server.js']`启动您的应用吧。假如您的应用使用了子进程（child-processes），也可以使用`TINI`作为入口（entrypoint）。
 
-### Code example - Bootstrapping using Node
+### 代码示例 - 启动Node
 
 ```dockerfile
 FROM node:12-slim AS build
@@ -17,12 +17,12 @@ CMD ["node", "server.js"]
 ```
 
 
-### Code example - Using Tiny as entrypoint
+### 代码示例 - 使用Tiny作为入口（ENTRYPOINT）
 
 ```dockerfile
 FROM node:12-slim AS build
 
-# Add Tini if using child-processes
+# 使用子进程（child-processes）的情况下，添加Tini
 ENV TINI_VERSION v0.19.0
 ADD https://github.com/krallin/tini/releases/download/${TINI_VERSION}/tini /tini
 RUN chmod +x /tini
@@ -36,21 +36,21 @@ ENTRYPOINT ["/tini", "--"]
 CMD ["node", "server.js"]
 ```
 
-### Antipatterns
+### 反模式
 
-Using npm start
+使用npm start
 ```dockerfile
 FROM node:12-slim AS build
 
 WORKDIR /usr/src/app
 COPY package.json package-lock.json ./
-RUN npm ci --production && npm cache clean --force
+RUN npm ci --production && npm clean cache --force
 
-# don’t do that!
+# 不要这么做!
 CMD "npm start"
 ```
 
-Using node in a single string will start a bash/ash shell process to execute your command. That is almost the same as using `npm`
+在同一字符串命令里面使用node，将启动一个bash/ash脚本进程去执行您的命令。它和使用`npm`的效果类似。
 
 ```dockerfile
 FROM node:12-slim AS build
@@ -59,11 +59,11 @@ WORKDIR /usr/src/app
 COPY package.json package-lock.json ./
 RUN npm ci --production && npm clean cache --force
 
-# don’t do that, it will start bash
+# 不要这么做，它将启动bash
 CMD "node server.js"
 ```
 
-Starting with npm, here’s the process tree:
+使用npm启动，这里是进程树：
 ```console
 $ ps falx
   UID   PID  PPID   COMMAND
@@ -71,9 +71,9 @@ $ ps falx
     0    16     1   sh -c node server.js
     0    17    16    \_ node server.js
 ```
-There is no advantage to those two extra processes.
+额外的两个进程没有任何好处。
 
-Sources:
+来源:
 
 
 https://maximorlov.com/process-signals-inside-docker-containers/

@@ -1,15 +1,15 @@
-# Avoid module loading using a variable
+# 避免使用变量加载模块
 
-### One Paragraph Explainer
+### 一段解释
 
-Avoid requiring/importing another file with a path that was given as parameter due to the concern that it could have originated from user input. This rule can be extended for accessing files in general (i.e. `fs.readFile()`) or other sensitive resources with dynamic variables originating from user input.
+避免使用被指定为参数的路径变量导入(requiring/importing)另一个文件, 因为该变量可能源自用户输入。此规则可以扩展到一般情况下的访问文件(例如，`fs.readFile()`)，或者包含源自用户输入的动态变量的其他敏感资源。
 
-### Code example
+### 代码示例
 
 ```javascript
-// insecure, as helperPath variable may have been modified by user input
-const badWayToRequireUploadHelpers = require(helperPath);
+// 不安全, 因为helperPath变量可能通过用户输入而改变
+const uploadHelpers = require(helperPath);
 
-// secure
+// 安全
 const uploadHelpers = require('./helpers/upload');
 ```

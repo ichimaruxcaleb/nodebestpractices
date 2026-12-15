@@ -1,44 +1,30 @@
-# Support blacklisting JWTs
+# 支持黑名单的JWTs
 
-### One Paragraph Explainer
+### 一段解释
 
-By design, JWTs (JSON Web Tokens) are completely stateless, so once a valid token is signed by an issuer, the token may be verified as authentic by the application. The problem this leads to is the security concern where a leaked token could still be used and unable to be revoked, due to the signature remaining valid as long as the signature provided by the issues matches what the application is expecting.
-Due to this, when using JWT authentication, an application should manage a blacklist of expired or revoked tokens to retain user's security in the case a token needs to be revoked.
+按照设计, JWTs(JSON Web Tokens)是完全无状态的, 因此, 一旦有效令牌由颁发者签署, 应用程序就可以验证该令牌是否真实。这导致了安全的问题, 这里，泄漏的令牌仍可使用且无法撤销, 因为只要问题令牌提供的签名与应用程序所期望的相匹配, 签名就仍然有效。
+因此, 在使用JWT身份验证时, 应用程序应管理过期或已吊销令牌的黑名单, 以便在需要吊销令牌的情况下保留用户的安全性。
 
-### `express-jwt-blacklist` example
+### `express-jwt-blacklist` 示例
 
-An example of running `express-jwt-blacklist` on a Node.js project using the `express-jwt`. Note that it is important to not use the default store settings (in-memory) cache of `express-jwt-blacklist`, but to use an external store such as Redis to revoke tokens across many Node.js processes.
+在Node.js项目中，使用`express-jwt`，并运行`express-jwt-blacklist`的例子
 
 ```javascript
 const jwt = require('express-jwt');
 const blacklist = require('express-jwt-blacklist');
-
-blacklist.configure({
-  tokenId: 'jti',
-  strict: true,
-  store: {
-    type: 'memcached',
-    host: '127.0.0.1',
-    port: 11211,
-    keyPrefix: 'mywebapp:',
-    options: {
-      timeout: 1000
-    }
-  }
-});
-
+ 
 app.use(jwt({
   secret: 'my-secret',
   isRevoked: blacklist.isRevoked
 }));
-
-app.get('/logout', (req, res) => {
+ 
+app.get('/logout', function (req, res) {
   blacklist.revoke(req.user)
   res.sendStatus(200);
 });
 ```
 
-### What other bloggers say
+### 其他博客作者说什么
 
-From the blog by [Marc Busqué](http://waiting-for-dev.github.io/blog/2017/01/25/jwt_secure_usage/):
-> ...add a revocation layer on top of JWT, even if it implies losing its stateless nature.
+摘自博客[Marc Busqué](http://waiting-for-dev.github.io/blog/2017/01/25/jwt_secure_usage/):
+> ...在JWT之上添加一个吊销层(revocation layer), 即使它意味着失去其无状态性质。

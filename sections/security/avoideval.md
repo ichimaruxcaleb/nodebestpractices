@@ -1,23 +1,22 @@
-# Avoid JS eval statements
+# 避免JS eval语法
 
-### One Paragraph Explainer
+### 一段解释
 
-`eval()`, `setTimeout()`, `setInterval()`, and `new Function()` are global functions, often used in Node.js, which accept a string parameter representing a JavaScript expression, statement, or sequence of statements. The security concern of using these functions is the possibility that untrusted user input might find its way into code execution leading to server compromise, as evaluating user code essentially allows an attacker to perform any actions that you can. It is suggested to refactor code to not rely on the usage of these functions where user input could be passed to the function and executed.
+`eval()`，`setTimeout()`和`setInterval()`是全局方法，经常在Node.js中被使用，它接收一个字符串参数，代表一个JavaScript表达式，语句，或者语句序列。使用这些函数的安全问题是, 不受信任的用户输入可能会发现进入代码执行的方式，从而导致危害服务器，因为评估用户代码实质上允许攻击者执行任何他可以的操作。对于这些用户输入可以传递给函数并执行的方法，建议重构代码，而不依赖于它们的使用。
 
-### Code example
+### 代码示例
 
 ```javascript
-// example of malicious code which an attacker was able to input
+// 攻击者可能输入的恶意代码示例
 const userInput = "require('child_process').spawn('rm', ['-rf', '/'])";
 
-// malicious code executed
+// 恶意代码被执行
 eval(userInput);
 ```
 
-### What other bloggers say
+### 其他博客作者的说法
 
-From the Essential Node.js Security book by [Liran Tal](https://leanpub.com/nodejssecurity):
-> The eval() function is perhaps of the most frowned upon JavaScript pieces from a security
-perspective. It parses a JavaScript string as text, and executes it as if it were a JavaScript code.
-Mixing that with untrusted user input that might find it’s way to eval() is a recipe for disaster that
-can end up with server compromise.
+摘自[Liran Tal](https://leanpub.com/nodejssecurity)的书籍Essential Node.js Security:
+> 从安全的角度出发，在JavaScript语法中，eval()可能是最让人不悦的函数。
+它将javascript字符串解析为文本，并将其作为javascript代码执行。
+和不受信任的用户输入掺和在一起，可能会发现使用eval()是一个导致灾难的方式，最终服务器遭受破坏。

@@ -1,117 +1,80 @@
-# Use only the built-in Error object
+#  仅使用内建的错误对象
 
-### One Paragraph Explainer
 
-The permissive nature of JavaScript along with its variety of code-flow options (e.g. EventEmitter, Callbacks, Promises, etc) pushes to great variance in how developers raise errors – some use strings, other define their own custom types. Using Node.js built-in Error object helps to keep uniformity within your code and with 3rd party libraries, it also preserves significant information like the StackTrace. When raising the exception, it’s usually a good practice to fill it with additional contextual properties like the error name and the associated HTTP error code. To achieve this uniformity and practices, consider extending the Error object with additional properties, but be careful not to overdo it. It's generally a good idea to extend the built-in Error object only once with an AppError for all the application level errors, and pass any data you need to differentiate between different kinds of errors as arguments. No need to extend the Error object multiple times (one for each error case, such as DbError, HttpError) See code examples below
+### 一段解释
 
-### Code Example – doing it right
+JS天生的宽容性及其多变的代码流选项（例如 EventEmitter, Callbacks, Promises等等）使得开发者有太多引发错误的方式 – 有些人使用字符串，有些人使用自定义的类型。使用Node.js的内置错误对象有助于在你的代码和第三方库之间保持一致性，它还保留了重要信息，比如StackTrace。当引发异常时，给异常附加上下文属性（如错误名称和相关的HTTP错误代码）通常是一个好的习惯。要实现这种一致性和实践，请考虑使用附加属性扩展错误对象，见下面的代码示例。
+
+
+### 代码示例 – 正确做法
 
 ```javascript
-// throwing an Error from typical function, whether sync or async
+//从典型函数抛出错误, 无论是同步还是异步
 if(!productToAdd)
-    throw new Error('How can I add new product when no value provided?');
+    throw new Error("How can I add new product when no value provided?");
 
-// 'throwing' an Error from EventEmitter
+//从EventEmitter抛出错误
 const myEmitter = new MyEmitter();
 myEmitter.emit('error', new Error('whoops!'));
 
-// 'throwing' an Error from a Promise
-const addProduct = async (productToAdd) => {
-  try {
-    const existingProduct = await DAL.getProduct(productToAdd.id);
-    if (existingProduct !== null) {
-      throw new Error('Product already exists!');
-    }
-  } catch (err) {
-    // ...
-  }
-}
+//从promise抛出错误
+ return new promise(function (resolve, reject) {
+    Return DAL.getProduct(productToAdd.id).then((existingProduct) => {
+        if(existingProduct != null)
+            reject(new Error("Why fooling us and trying to add an existing product?"));
+
 ```
 
-### Code example – Anti Pattern
+### 代码示例 – 反例
 
 ```javascript
-// throwing a string lacks any stack trace information and other important data properties
+//抛出字符串错误缺少任何stack trace信息和其他重要属性
 if(!productToAdd)
-    throw ('How can I add new product when no value provided?');
+    throw ("How can I add new product when no value provided?");
+
 ```
 
-### Code example – doing it even better
-
-<details>
-<summary><strong>Javascript</strong></summary>
+### 代码示例 – 更好做法
 
 ```javascript
-// centralized error object that derives from Node’s Error
-function AppError(name, httpCode, description, isOperational) {
+//从node错误派生的集中错误对象
+function appError(name, httpCode, description, isOperational) {
     Error.call(this);
     Error.captureStackTrace(this);
     this.name = name;
-    //...other properties assigned here
+    //...在这赋值其它属性
 };
 
-AppError.prototype = Object.create(Error.prototype);
-AppError.prototype.constructor = AppError;
+appError.prototype = Object.create(Error.prototype);
+appError.prototype.constructor = appError;
 
-module.exports.AppError = AppError;
+module.exports.appError = appError;
 
-// client throwing an exception
+//客户端抛出一个错误
 if(user == null)
-    throw new AppError(commonErrors.resourceNotFound, commonHTTPErrors.notFound, 'further explanation', true)
+  throw new appError(commonErrors.resourceNotFound, commonHTTPErrors.notFound, "further explanation", true)
 ```
-</details>
 
-<details>
-<summary><strong>Typescript</strong></summary>
+### 博客引用：“I don’t see the value in having lots of different types”
 
-```typescript
-// centralized error object that derives from Node’s Error
-export class AppError extends Error {
-  public readonly name: string;
-  public readonly httpCode: HttpCode;
-  public readonly isOperational: boolean;
+摘自博客Ben Nadel, 对于关键字“Node.JS错误对象”，排名第五
 
-  constructor(name: string, httpCode: HttpCode, description: string, isOperational: boolean) {
-    super(description);
+> … 就我个人而言，我没看到弄很多不同类型的错误对象的价值 – JavaScript作为一种语言，似乎不适合基于构造函数的错误捕获。因此，区分对象属性似乎比区分构造函数类型容易得多…
 
-    Object.setPrototypeOf(this, new.target.prototype); // restore prototype chain
+### 博客引用: "字符串不是错误"
 
-    this.name = name;
-    this.httpCode = httpCode;
-    this.isOperational = isOperational;
+摘自博客 devthought.com, 对于关键字 “Node.JS error object” 排名第6
 
-    Error.captureStackTrace(this);
-  }
-}
+> … 传递字符串而不是错误会导致模块间协作性降低。它打破了和API的约定，可能在执行`instanceof`这样的错误检查，或想了解更多关于错误的信息。正如我们将看到的，错误对象在现代JavaScript引擎中拥有非常有趣的属性，同时保留传递给构造函数的消息…
 
-// client throwing an exception
-if(user == null)
-    throw new AppError(commonErrors.resourceNotFound, commonHTTPErrors.notFound, 'further explanation', true)
-```
-</details>
+### 博客引用: "从Error对象继承不会增加太多的价值"
 
-*Explanation about the `Object.setPrototypeOf` in Typescript: https://www.typescriptlang.org/docs/handbook/release-notes/typescript-2-2.html#support-for-newtarget*
+摘自博客 machadogj
 
-### Blog Quote: "I don’t see the value in having lots of different types"
+> … 我对Error类的一个问题是不太容易扩展。当然, 您可以继承该类并创建自己的Error类, 如HttpError、DbError等。然而, 这需要时间, 并且不会增加太多的价值, 除非你是在做一些关于类型的事情。有时, 您只想添加一条消息, 并保留内部错误, 有时您可能希望使用参数扩展该错误, 等等…
 
-From the blog, Ben Nadel ranked 5 for the keywords “Node.js error object”
+### 博客引用: "Node.js引发的所有JavaScript和系统错误都继承自Error"
 
->…”Personally, I don’t see the value in having lots of different types of error objects [in contrast with having only one] – JavaScript, as a language, doesn’t seem to cater to Constructor-based error-catching. As such, differentiating on an object property seems far easier than differentiating on a Constructor type…
+摘自 Node.JS 官方文档
 
-### Blog Quote: "A string is not an error"
-
-From the blog, devthought.com ranked 6 for the keywords “Node.js error object”
-
-> …passing a string instead of an error results in reduced interoperability between modules. It breaks contracts with APIs that might be performing `instanceof` Error checks, or that want to know more about the error. Error objects, as we’ll see, have very interesting properties in modern JavaScript engines besides holding the message passed to the constructor…
-
-### Blog Quote: "Inheriting from Error doesn’t add too much value"
-
-From the blog machadogj
-
-> …One problem that I have with the Error class is that is not so simple to extend. Of course, you can inherit the class and create your own Error classes like HttpError, DbError, etc. However, that takes time and doesn’t add too much value [compared to extending it only once for an AppError] unless you are doing something with types. Sometimes, you just want to add a message and keep the inner error, and sometimes you might want to extend the error with parameters, and such…
-
-### Blog Quote: "All JavaScript and System errors raised by Node.js inherit from Error"
-
-From Node.js official documentation
-
-> …All JavaScript and System errors raised by Node.js inherit from, or are instances of, the standard JavaScript Error class and are guaranteed to provide at least the properties available on that class. A generic JavaScript Error object that does not denote any specific circumstance of why the error occurred. Error objects capture a “stack trace” detailing the point in the code at which the Error was instantiated, and may provide a text description of the error. All errors generated by Node.js, including all System and JavaScript errors, will either be instances of or inherit from, the Error class…
+> … Node.js引发的所有JavaScript和系统错误继承自，或是JavaScript标准错误类的实例, 这保证至少提供了该类的可用属性。一个通用的JavaScript错误对象, 它不表示错误为什么发生的任何特定环境。错误对象捕获一个"stack trace", 详细说明了错误被实例化时在代码中的点, 并可能提供错误的文本描述。由Node.js生成的所有错误, 包括所有的系统和JavaScript错误, 都将是Error类的实例, 或继承自Error类 …

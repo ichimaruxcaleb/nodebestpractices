@@ -1,14 +1,14 @@
-# Use .dockerignore to prevent leaking secrets
+# 使用.dockerignore防止泄漏机密
 
 <br/><br/>
 
-### One Paragraph Explainer
+### 一段解释
 
-The Docker build command copies the local files into the build context environment over a virtual network. Be careful - development and CI folders contain secrets like .npmrc, .aws, .env files and other sensitive files. Consequently, Docker images might hold secrets and expose them in unsafe territories (e.g. Docker repository, partners servers). In a better world the Dockerfile should be explicit about what is being copied. On top of this include a .dockerignore file that acts as the last safety net that filters out unnecessary folders and potential secrets. Doing so also boosts the build speed - By leaving out common development folders that have no use in production (e.g. .git, test results, IDE configuration), the builder can better utilize the cache and achieve better performance
+Docker的build命令会通过一个虚拟网络（virtual network）拷贝本地文件到构建的上下文环境。注意 - 开发和CI文件夹会包含机密文件，比如.npmrc，.aws，.env，以及其他一些敏感文件。最终，Docker镜像可能会包含机密信息，并在不安全的区域暴露它们（例如，Docker repository，partners servers）。一个更好的方式是，Dockerfile应该明确地描述哪些文件需要被复制。除此之外，包含一个.dockerginore文件，还充当最后一个安全网，过滤掉不必要的文件夹和潜在的机密文件。这样做还可以加快构建速度 - 通过排除在生产环境并不会用到的通用开发文件夹（例如.git，测试结果，IDE配置），整个构建过程可以更好的使用缓存，并取得一个更佳的性能。
 
 <br/><br/>
 
-### Code Example – A good default .dockerignore for Node.js
+### 代码示例 – 对于Node.js，一个好的默认.dockerignore示例
 
 <details>
 <summary><strong>.dockerignore</strong></summary>
@@ -31,7 +31,7 @@ The Docker build command copies the local files into the build context environme
 
 <br/><br/>
 
-### Code Example Anti-Pattern – Recursive copy of all files
+### 代码示例 反模式 - 遍历拷贝所有文件
 
 <details>
 <summary><strong>Dockerfile</strong></summary>
@@ -40,10 +40,10 @@ The Docker build command copies the local files into the build context environme
 FROM node:12-slim AS build
 
 WORKDIR /usr/src/app
-# The next line copies everything
+# 下一行拷贝所有文件
 COPY . .
 
-# The rest comes here
+# 剩余部分
 
 ```
 
