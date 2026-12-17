@@ -1,23 +1,23 @@
-# Test the five potential outcomes
+# 测试五类潜在输出结果
 
 <br/><br/>
 
-### One Paragraph Explainer
+### 一段话解析
 
-When planning your tests, consider covering the five typical flow's outputs. When your test is triggering some action (e.g., API call), a reaction is happening, something meaningful occurs and calls for testing. Note that we don't care about how things work. Our focus is on outcomes, things that are noticeable from the outside and might affect the user. These outcomes/reactions can be put in 5 categories:
+规划测试用例时，应考虑覆盖典型流程的五类输出。当测试触发某个动作（例如 API 调用）后，系统会产生反应，发生有意义的变化，而这正是需要测试验证的内容。注意，我们并不关心内部是如何实现的，关注的重点是“结果”——即那些能从外部感知且可能影响用户的事物。这些输出结果与反应可分为以下 5 类：
 
-• Response - the test invokes an action (e.g., via API) and gets a response. It's now concerned with checking the response data correctness, schema, and HTTP status.
+• 响应（Response）—— 测试触发一次动作（例如通过 API）并收到响应，此时关注点在于检查响应数据的正确性、Schema 以及 HTTP 状态码。
 
-• A new state - after invoking an action, some data is probably modified. For example, when updating a user, it may be that the new data was not saved. Commonly and mistakenly, testers check only the response and not whether the data is updated correctly. Testing data and databases raises multiple interesting challenges that are greatly covered below in the 📗 section 'Dealing with data'.
+• 新状态（A new state）—— 触发动作后，某些数据通常会发生变化。例如在更新用户信息时，可能存在新数据并未实际保存的情况。测试人员常犯的错误是只检查接口响应，却未验证数据是否正确更新。测试数据与数据库涉及诸多有趣的挑战，下文的 📗“处理数据”（Dealing with data）章节对此有详细阐述。
 
-• External calls - after invoking an action, the app might call an external component via HTTP or any other transport. For example, a call to send SMS, email or charge a credit card. Anything that goes outside and might affect the user - should be tested. Testing integrations is a broad topic which is discussed in the 📗 section 'Testing integrations' below.
+• 外部调用（External calls）—— 触发动作后，应用可能会通过 HTTP 或其他传输协议调用外部组件，例如调用短信、邮件或信用卡扣款服务。任何发往外部且可能影响用户的行为都应当被测试。集成测试是一个涵盖面很广的话题，下文的 📗“测试集成”（Testing integrations）章节会做进一步讨论。
 
-• Message queues - the outcome of a flow might be a message in a queue. In our example application, once a new order was saved, the app puts a message in some MQ product. Now other components can consume this message and continue the flow. This is very similar to testing integrations, only working with message queues is different technically and tricky. The 📗 section 'Message Queues' below delve into this topic.
+• 消息队列（Message queues）—— 流程的输出结果也可能是写入队列的一条消息。在我们的示例应用中，一旦新订单保存成功，应用就会向某个 MQ 产品发送一条消息，后续由其他组件消费该消息并继续执行流程。这与测试外部集成非常相似，只是操作消息队列在技术实现上有所不同且更具技巧性。下文的 📗“消息队列”（Message Queues）章节将深入探讨这一主题。
 
-• Observability - some things must be monitored, like errors or remarkable business events. When a transaction fails, not only do we expect the right response but also the correct error handling and proper logging/metrics. This information goes directly to a very important user - the ops user (i.e., production SRE/admin). Testing error handlers isn't very straightforward because many types of errors might get thrown, where some errors should lead to process crashing, and there are many other details to cover. We plan to write the 📗 section on 'Observability and errors' soon.
+• 可观测性（Observability）—— 某些状态必须被监控起来，例如异常错误或关键业务事件。当一笔交易失败时，我们不仅期望返回正确的响应，还期望具备正确的错误处理以及完善的日志记录与指标监控。这些信息将直接服务于一类非常重要的用户——运维人员（即生产环境的 SRE 或管理员）。测试错误处理器并不那么直接，因为系统可能抛出多种类型的错误，其中部分错误还应当导致进程崩溃，此外还有许多细节需要覆盖。我们计划在近期补充 📗“可观测性与错误处理”（Observability and errors）章节。
 
 <br/><br/>
 
-### Example: The backend testing checklist
+### 示例：后端测试检查清单
 
 ![The backend testing checklist](<../../assets/images/The backend testing checklist.png> "The backend testing checklist")

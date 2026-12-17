@@ -1,30 +1,26 @@
-# Limit payload size using a reverse-proxy or a middleware
+# 使用反向代理或中间件限制请求载荷大小
 
-### One Paragraph Explainer
+### 一句话解析
 
-Parsing request bodies, for example JSON-encoded payloads, is a performance-heavy operation, especially with larger requests.
-When handling incoming requests in your web application, you should limit the size of their respective payloads. Incoming requests with
-unlimited body/payload sizes can lead to your application performing badly or crashing due to a denial-of-service outage or other unwanted side-effects.
-Many popular middleware-solutions for parsing request bodies, such as the already-included `body-parser` package for express, expose
-options to limit the sizes of request payloads, making it easy for developers to implement this functionality. You can also
-integrate a request body size limit in your reverse-proxy/web server software if supported. Below are examples for limiting request sizes using
-`express` and/or `nginx`.
+解析请求体（例如 JSON 编码的载荷）是一项相当耗费性能的操作，对于较大的请求尤为如此。
+在 Web 应用中处理入站请求时，应当限制其载荷（payload）的大小。如果不对请求体/载荷大小加以限制，入站请求可能会导致应用性能急剧下降，甚至因拒绝服务（DoS）中断或其他意外副作用而崩溃。
+许多主流的请求体解析中间件方案（例如 Express 已内置的 `body-parser` 包）都提供了用于限制请求载荷大小的选项，使开发者能够轻松实现这一功能。如果你的反向代理或 Web 服务器软件支持，也可以直接在其中配置请求体大小限制。以下是使用 `express` 和/或 `nginx` 限制请求大小的示例。
 
-### Example code for `express`
+### `express` 示例代码
 
 ```javascript
 const express = require('express');
 
 const app = express();
 
-app.use(express.json({ limit: '300kb' })); // body-parser defaults to a body size limit of 100kb
+app.use(express.json({ limit: '300kb' })); // body-parser 默认的请求体大小限制为 100kb
 
-// Request with json body
+// 包含 json 请求体的请求
 app.post('/json', (req, res) => {
 
-    // Check if request payload content-type matches json, because body-parser does not check for content types
+    // 检查请求载荷的 content-type 是否为 json，因为 body-parser 不会主动校验 content-type
     if (!req.is('json')) {
-        return res.sendStatus(415); // -> Unsupported media type if request doesn't have JSON body
+        return res.sendStatus(415); // -> 若请求不包含 JSON 请求体，则返回 Unsupported Media Type（415）
     }
 
     res.send('Hooray, it worked!');
@@ -33,28 +29,28 @@ app.post('/json', (req, res) => {
 app.listen(3000, () => console.log('Example app listening on port 3000!'));
 ```
 
-🔗 [**Express docs for express.json()**](http://expressjs.com/en/4x/api.html#express.json)
+🔗 [**Express 关于 express.json() 的文档**](http://expressjs.com/en/4x/api.html#express.json)
 
-### Example configuration for `nginx`
+### `nginx` 示例配置
 
 ```nginx
 http {
     ...
-    # Limit the body size for ALL incoming requests to 1 MB
+    # 将所有入站请求的请求体大小限制为 1 MB
     client_max_body_size 1m;
 }
 
 server {
     ...
-    # Limit the body size for incoming requests to this specific server block to 1 MB
+    # 将此特定 server 块下的入站请求体大小限制为 1 MB
     client_max_body_size 1m;
 }
 
 location /upload {
     ...
-    # Limit the body size for incoming requests to this route to 1 MB
+    # 将此路由下的入站请求体大小限制为 1 MB
     client_max_body_size 1m;
 }
 ```
 
-🔗 [**Nginx docs for client_max_body_size**](http://nginx.org/en/docs/http/ngx_http_core_module.html#client_max_body_size)
+🔗 [**Nginx 关于 client_max_body_size 的文档**](http://nginx.org/en/docs/http/ngx_http_core_module.html#client_max_body_size)

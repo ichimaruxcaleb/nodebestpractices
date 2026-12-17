@@ -1,32 +1,32 @@
-# 在node外处理您的前端资产
+# 将前端资源从 Node.js 中剥离出去
 
 <br/><br/>
 
+### 一段话解释
 
-### 一段解释
+在传统的 Web 应用中，后端会直接向浏览器提供前端页面和图像资源；在 Node.js 生态里，一种非常常见的做法是使用 Express 的静态文件中间件将静态资源下发给客户端。**但是**——Node.js 并不是传统意义上的 Web 服务器，它采用单线程模型，并不适合同时向大量客户端传输大量文件。相反，你应该考虑使用针对这类任务做了大量优化、吞吐量更高的反向代理（例如 Nginx、HAProxy）、云存储或 CDN（例如 AWS S3、Azure Blob Storage 等）。以 Nginx 这类专用组件为例，它在文件系统和网卡之间建立了直接钩子（hook），并采用多线程方式来最大限度减少多请求之间的相互干扰。
 
-在一个经典的 web 应用中，后端返回前端资源/图片给浏览器, 在node的世界，一个非常常见的方法是使用 Express 静态中间件, 以数据流的形式把静态文件返回到客户端。但是, node并不是一个典型的 web应用, 因为它使用单个线程，对于同时服务多个文件，未经过任何优化。相反, 考虑使用反向代理、云存储或 CDN (例如Nginx, AWS S3, Azure Blob 存储等), 对于这项任务, 它们做了很多优化，并获得更好的吞吐量。例如, 像 nginx 这样的专业中间件在文件系统和网卡之间的直接挂钩, 并使用多线程方法来减少多个请求之间的干预。
+理想方案通常有以下两种形式：
 
-您的最佳解决方案可能是以下形式之一:
-1. 反向代理 – 您的静态文件将位于您的node应用的旁边, 只有对静态文件文件夹的请求才会由位于您的node应用前面的代理 (如 nginx) 提供服务。使用这种方法, 您的node应用负责部署静态文件, 而不是为它们提供服务。你的前端的同事会喜欢这种方法, 因为它可以防止 cross-origin-requests 的前端请求。
-2. 云存储 – 您的静态文件将不会是您的node应用内容的一部分, 他们将被上传到服务, 如 AWS S3, Azure BlobStorage, 或其他类似的服务, 这些服务为这个任务而生。使用这种方法, 您的node应用即不负责部署静态文件, 也不为它们服务, 因此, 在node和前端资源之间完全解耦, 这是由不同的团队处理。
+1. 使用反向代理——静态文件依然紧挨着你的 Node.js 应用存放，只是将指向静态文件目录的请求交由前置在 Node.js 应用前的代理服务器（如 Nginx）来处理。采用这种方式时，你的 Node.js 应用仍负责部署静态文件，但不负责对外提供访问服务。前端同事也会很喜欢这种方案，因为它避免了前端触发跨域请求（CORS）。
+
+2. 使用云存储——静态文件**不再**属于 Node.js 应用内容的一部分，而是被上传到 AWS S3、Azure Blob Storage 或其他专为静态资源分发而生的类似服务中。采用这种方式时，Node.js 应用既不负责部署静态文件，也不负责提供访问服务，从而在 Node.js 与前端之间实现了彻底解耦——本来这两部分通常也是由不同团队负责维护的。
 
 <br/><br/>
 
+### 配置示例：用于提供静态文件服务的典型 Nginx 配置
 
-### 代码示例: 对于静态文件，典型的nginx配置
-
-```
-# configure gzip compression
+```nginx
+# 配置 gzip 压缩
 gzip on;
 keepalive 64;
 
-# defining web server
+# 定义 Web 服务器
 server {
 listen 80;
 listen 443 ssl;
 
-# handle static content
+# 处理静态内容
 location ~ ^/(images/|img/|javascript/|js/|css/|stylesheets/|flash/|media/|static/|robots.txt|humans.txt|favicon.ico) {
 root /usr/local/silly_face_society/node/public;
 access_log off;
@@ -36,9 +36,10 @@ expires max;
 
 <br/><br/>
 
-### 其它博主说了什么
-摘自博客 [StrongLoop](https://strongloop.com/strongblog/best-practices-for-express-in-production-part-two-performance-and-reliability/):
+### 其他博客的观点
 
->…开发模式下, 您可以使用 [res.sendFile()](http://expressjs.com/4x/api.html#res.sendFile) 服务静态文件. 但是不要在生产中这样做, 因为这个函数为了每个文件请求，必须从文件系统中读取, 因此它会遇到很大的延迟, 并影响应用程序的整体性能。请注意, res.sendFile() 没有用系统调用 sendFile 实现, 这将使它更高效。相反, 使用serve-static中间件 (或类似的东西), 在express应用中服务文件，这是优化了的。更佳的选择是使用反向代理来服务静态文件; 有关详细信息, 请参阅使用反向代理…
+摘自 [StrongLoop](https://strongloop.com/strongblog/best-practices-for-express-in-production-part-two-performance-and-reliability/) 的博客：
+
+> ……在开发环境中，你可以使用 [res.sendFile()](http://expressjs.com/4x/api.html#res.sendFile) 来提供静态文件。但不要在生产环境中这样做，因为该函数每次处理文件请求都必须从文件系统读取内容，这会带来显著延迟并影响应用的整体性能。需要注意的是，`res.sendFile()` 底层并没有使用 `sendfile` 系统调用（使用它能大幅提升效率）。作为替代，你应该使用专门针对 Express 应用文件服务优化过的 `serve-static` 中间件（或同类方案）。而更好的选择，是使用反向代理来提供静态文件服务；更多信息请参见“使用反向代理”……
 
 <br/><br/>

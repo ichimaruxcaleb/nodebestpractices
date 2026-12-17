@@ -1,41 +1,39 @@
-# Refactoring
+# 重构
 
 <br/><br/>
 
-### One Paragraph Explainer
+### 一段话解析
 
-Refactoring is an important process in the iterative development flow. Removing "Code Smells" (bad coding practices) such as Duplicated Code, Long Methods, Long Parameter list will improve your code and making it more maintainable. Using a static analysis tools will assist you in finding these code smells and build a process around refactoring. Adding these tools to your CI build will help automate the quality checking process. If your CI integrates with a tool like Sonar or Code Climate, the build will fail if it detects code smells and inform the author on how to address the issue. Theses static analysis tools will complement lint tools such as ESLint. Most linting tools will focus on code styles like indentation and missing semicolons (although some will find code smells like Long functions) in a single file while static analysis tools will focus on finding code smells (duplicate code, complexity analysis, etc) that are in single files and multiple files.
-
-<br/><br/>
-
-
-### Martin Fowler - Chief Scientist at ThoughtWorks
-
- From the book, "Refactoring - Improving the Design of Existing Code"
-
- > Refactoring is a controlled technique for improving the design of an existing code base.
+重构是迭代开发流程中的重要环节。消除重复代码、过长方法、过长参数列表等“代码坏味道”（不良编码实践），能够改善代码质量并提升可维护性。借助静态分析工具，可以帮助你发现这些代码坏味道，并围绕重构建立起规范的流程。将这些工具集成到 CI 构建中，有助于实现质量检查的自动化。如果 CI 集成了 Sonar 或 Code Climate 等工具，一旦检测到代码坏味道就会使构建失败，并告知作者如何修复问题。这类静态分析工具可以与 ESLint 等 Lint 工具形成互补：大多数 Lint 工具侧重于检查单个文件中的代码风格（例如缩进和缺失分号，尽管部分工具也能检出过长函数等代码坏味道），而静态分析工具则专注于在单文件和多文件范围内发现代码坏味道（如重复代码、复杂度分析等）。
 
 <br/><br/>
 
-### Evan Burchard - Web Development Consultant and Author
 
- From the book, "Refactoring JavaScript: Turning Bad Code into Good Code"
+### Martin Fowler – ThoughtWorks 首席科学家
 
- > No matter what framework or
-“compiles-to-JS” language or library you use, bugs and performance concerns
-will always be an issue if the underlying quality of your JavaScript is poor.
+ 摘自《重构：改善既有代码的设计》（Refactoring - Improving the Design of Existing Code）：
+
+ > 重构是一种对既有代码库进行设计改进的可控技术。
 
 <br/><br/>
 
- ### Example: Complex methods analysis with CodeClimate (commercial)
+### Evan Burchard – Web 开发顾问兼作家
+
+ 摘自《JavaScript 重构》（Refactoring JavaScript: Turning Bad Code into Good Code）：
+
+ > 无论你使用什么框架、编译为 JS 的语言还是工具库，只要底层 JavaScript 代码质量低劣，Bug 和性能隐患就永远挥之不去。
+
+<br/><br/>
+
+ ### 示例：使用 CodeClimate 进行复杂方法分析（商业工具）
 
 ![alt text](../../assets/images/codeanalysis-climate-complex-methods.PNG "Complex methods analysis")
 
-### Example: Code analysis trends and history with CodeClimate (commercial)
+### 示例：使用 CodeClimate 查看代码分析趋势与历史（商业工具）
 
 ![alt text](../../assets/images/codeanalysis-climate-history.PNG "Code analysis history")
 
-### Example: Code analysis summary and trends with SonarQube (commercial)
+### 示例：使用 SonarQube 查看代码分析摘要与趋势（商业工具）
 
 ![alt text](../../assets/images/codeanalysis-sonarqube-dashboard.PNG "Code analysis history")
 

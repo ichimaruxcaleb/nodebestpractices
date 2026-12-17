@@ -1,17 +1,17 @@
-**Welcoming new translators**
+**欢迎新译者**
 
-@name - Welcome aboard, it's great to have you here! 🎆
+@name - 欢迎加入，非常高兴有你参与！🎆
 
-Having A Slovak translation could be awesome! At the end, we can Tweet about this, put in our news section, include your name at the top of the translated language and also at the main home page contributors list.
+能有斯洛伐克语版本将非常棒！翻译完成后，我们可以在 Twitter 上发布消息、将其列入我们的动态栏目，并把你的名字加到对应语言版本的顶部以及主页的贡献者列表中。
 
-Let's go for this? Few basic guideliness:
+准备好了吗？以下是几条基本指南：
 
-- Work on your own fork - Fork this repo, create a branch for yourself, translate & collaborate with other translators, then finally when ready create a PR.
+- 在自己的 fork 中开展工作 — Fork 本仓库，为自己创建一个分支，进行翻译并与其他译者协作，全部就绪后再提交 PR。
 
-- Focus on translation, not content editing - The focus is on translation, should you want to modify the content or the graphics - let's PR first in English and then translate to other languages. Also the format of the text should remain intact (same design).
+- 专注于翻译，而非修改内容 — 当前重点是翻译工作；如果你想调整正文内容或配图，请先向英文原版提交 PR，之后再同步翻译到其他语言。同时，文本的排版格式应保持不变（保持相同的设计）。
 
-- Duplicate the readme and the inner pages - The content should be translated over a page duplication. readme.md became readme.{translated-language}.md (e.g. readme.french.md), all other files should be duplicated similarly. So the number of English & translated pages should be the same. You may see examples in currently translated languages.
+- 复制 README 及内页文件 — 翻译需要在复制出的页面副本中进行。例如，`readme.md` 应复制为 `readme.{translated-language}.md`（如 `readme.french.md`），其余所有文件也应按同样方式复制。因此，英文页面与译文页面的数量应当一致，你可以参考目前已有的其他语言版本示例。
 
-Collaborate - once you do the basic setup (branch, duplicate pages), we can announce the work on a new language and get others involved and help you in translation (if you wish).
+协作翻译 — 当你完成基础准备（建好分支、复制好页面）后，我们可以对外公布新语言版本的翻译计划，邀请更多同好加入并协助你一起完成（如果你愿意的话）。
 
-We're here to help - let us know whether we can do anything to support you. We can Tweet about this work, put homepage banner or anything else.
+我们随时为你提供支持 — 如果需要任何帮助，请随时告诉我们。我们可以在 Twitter 上宣传这项工作、在主页添加横幅展示，或提供其他任何支持。

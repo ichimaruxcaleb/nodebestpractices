@@ -1,27 +1,27 @@
-# Title here
+# 在此处填写标题
 
-### One Paragraph Explainer
+### 一段话解释
 
-Text
+正文
 
-### Code Example – explanation
-
-```javascript
-code here
-```
-
-### Code Example – another
+### 代码示例 – 说明
 
 ```javascript
 code here
 ```
 
-### Blog Quote: "Title"
+### 代码示例 – 另一个示例
 
- From the blog, pouchdb.com ranked 11 for the keywords “Node Promises”
+```javascript
+code here
+```
 
- > …text here
+### 博客引述：“标题”
 
-### Image title
+摘自博客：pouchdb.com 在关键词“Node Promises”下的搜索排名第 11 位
 
-![alt text](../../assets/images/swaggerDoc.png "API error handling")
+> …此处填写引文
+
+### 图片标题
+
+![替代文本](../../assets/images/swaggerDoc.png "API 错误处理")

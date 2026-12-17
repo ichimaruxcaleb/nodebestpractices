@@ -1,17 +1,17 @@
-# Extract secrets from config files or use npm package that encrypts them
+# 将密钥从配置文件中提取出来，或使用 npm 包对其进行加密
 
-### One Paragraph Explainer
+### 一段话解释
 
-The most common and secure way to provide a Node.js application access to keys and secrets is to store them using environment variables on the system where it is being run. Once set, these can be accessed from the global `process.env` object.
-A litmus test for whether an app has all config correctly factored out of the code is whether the codebase could be made open source at any moment, without compromising any credentials.
+为 Node.js 应用提供密钥和机密信息访问权限最常见也最安全的方法，是将它们存储在应用运行所在系统的环境变量中。设置完成后，即可通过全局的 `process.env` 对象进行访问。
+检验应用是否已将所有配置正确地从代码中抽离的一个试金石是：代码库能否在任何时刻开源，而不会泄露任何凭证。
 
-For rare situations where secrets do need to be stored inside source control, using a package such as [cryptr](https://www.npmjs.com/package/cryptr) allows these to be stored in an encrypted form as opposed to in plain text.
+对于极少数确实需要将机密信息保存在源码控制中的场景，可以使用 [cryptr](https://www.npmjs.com/package/cryptr) 等软件包，使其以加密形式而非明文形式存储。
 
-There are a variety of tools available which use git commit to audit commits and commit messages for accidental additions of secrets, such as [git-secrets](https://github.com/awslabs/git-secrets).
+此外还有多种工具可以利用 git commit 审计提交记录与提交信息，以防意外提交机密信息，例如 [git-secrets](https://github.com/awslabs/git-secrets)。
 
-### Code example
+### 代码示例
 
-Accessing an API key stored in an environment variable:
+访问存储在环境变量中的 API 密钥：
 
 ```javascript
     const azure = require('azure');
@@ -20,7 +20,7 @@ Accessing an API key stored in an environment variable:
     const blobService = azure.createBlobService(apiKey);
 ```
 
-Using `cryptr` to store an encrypted secret:
+使用 `cryptr` 存储加密后的密钥：
 
 ```javascript
 const Cryptr = require('cryptr');
@@ -28,9 +28,9 @@ const cryptr = new Cryptr(process.env.SECRET);
  
 let accessToken = cryptr.decrypt('e74d7c0de21e72aaffc8f2eef2bdb7c1');
  
-console.log(accessToken);  // outputs decrypted string which was not stored in source control
+console.log(accessToken);  // 输出解密后的字符串，该明文未存储在源码控制中
 ```
 
-### What other bloggers say
+### 其他博主的观点
 
-> Env vars are easy to change between deploys without changing any code; unlike config files, there is little chance of them being checked into the code repo accidentally; and unlike custom config files, or other config mechanisms such as Java System Properties, they are a language- and OS-agnostic standard. [From: The 12 factor app](https://12factor.net/config)
+> 环境变量很容易在不同部署之间更改，而无需修改任何代码；与配置文件不同，它们几乎不会被意外提交到代码仓库中；与自定义配置文件或 Java System Properties 等其他配置机制不同，它们是与语言和操作系统无关的通用标准。[摘自：The 12 factor app](https://12factor.net/config)

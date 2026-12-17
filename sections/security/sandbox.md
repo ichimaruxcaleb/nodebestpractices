@@ -1,33 +1,33 @@
-# 在沙箱中运行不安全的代码
+# 在沙箱中运行不安全代码
 
-### 一段解释
+### 一段话解释
 
-根据经验, 应该只运行自己的javascript文件。撇开理论不谈, 现实世界中的场景需要执行在运行时动态传递的javascript文件。例如, 考虑一个动态框架(如 webpack), 该框架接受自定义加载器(custom loaders), 并在构建时动态执行这些加载器。在存在一些恶意插件的情况下, 我们希望最大限度地减少损害, 甚至可能让工作流成功终止 - 这需要在一个沙箱环境中运行插件, 该环境在资源、宕机和我们共享的信息方面是完全隔离的。三个主要选项可以帮助实现这种隔离:
+根据经验法则，开发者应当只运行自己编写的 JavaScript 文件。抛开理论不谈，实际场景往往需要执行在运行时动态传入的 JavaScript 文件。例如，像 webpack 这样的动态框架会接收自定义 loader，并在构建期间动态执行它们。在可能存在恶意插件的情况下，我们希望将危害降到最低，甚至让整个流程依然能够正常结束——这就要求在沙箱环境中运行插件，在资源、崩溃以及与之共享的信息方面实现完全隔离。可以通过以下三种主要方案实现这种隔离：
 
-- 一个专门的子进程 - 这提供了一个快速的信息隔离, 但要求制约子进程, 限制其执行时间, 并从错误中恢复
-- 一个基于云的无服务框架满足所有沙盒要求，但动态部署和调用Faas方法不是本部分的内容
-- 一些npm库，比如[sandbox](https://www.npmjs.com/package/sandbox)和[vm2](https://www.npmjs.com/package/vm2)允许通过一行代码执行隔离代码。尽管后一种选择在简单中获胜, 但它提供了有限的保护。
+- 专用子进程（child process）——这种方式能够快速实现信息隔离，但需要合理管控子进程、限制其执行时间并从错误中恢复
+- 云无服务器（Serverless）框架——它满足所有沙箱要求，但动态部署和调用 FaaS 函数并非易事
+- 一些 npm 库，如 [sandbox](https://www.npmjs.com/package/sandbox) 和 [vm2](https://www.npmjs.com/package/vm2)，允许仅用一行代码就执行隔离代码。不过这种方案虽然胜在简单，提供的保护能力却较为有限
 
-### 代码示例 - 使用Sandbox库运行隔离代码
+### 代码示例——使用 Sandbox 库隔离运行代码
 
 ```javascript
-const Sandbox = require("sandbox");
+const Sandbox = require('sandbox');
 const s = new Sandbox();
 
-s.run( "lol)hai", function( output ) {
+s.run('lol)hai', (output) => {
   console.log(output);
-  //output='Syntax error'
+  // output='Syntax error'
 });
 
-// Example 4 - Restricted code
-s.run( "process.platform", function( output ) {
+// 示例 4 - 受限代码
+s.run('process.platform', (output) => {
   console.log(output);
-  //output=Null
-})
+  // output=Null
+});
 
-// Example 5 - Infinite loop
-s.run( "while (true) {}", function( output ) {
+// 示例 5 - 无限循环
+s.run('while (true) {}', (output) => {
   console.log(output);
-  //output='Timeout'
-})
+  // output='Timeout'
+});
 ```

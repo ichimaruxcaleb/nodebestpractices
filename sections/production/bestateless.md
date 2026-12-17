@@ -1,42 +1,42 @@
-# 保存无状态，几乎每天停掉服务器
+# 保持无状态，几乎每天都可以销毁并重建服务器
 
 <br/><br/>
 
+### 一段话解释
 
-### 一段解释
+你是否遇到过这样的严重线上问题：某台服务器缺少了某些配置或数据？这通常是因为应用不必要地依赖了某个未包含在部署包中的本地资源。许多成熟的产品会把服务器视作“凤凰”——周期性地销毁并浴火重生，且不会造成任何业务损伤。换句话说，服务器只是一段时间内运行你代码的硬件载体，之后就会被替换。
+这种做法能够：
 
-你曾经有没有遇到一类严重的线上问题，比如一个服务器丢失了一些配置或数据？这可能是由于对于不属于部署部分的本地资源的一些不必要的依赖。许多成功的产品对待服务器就像凤凰鸟–它周期性地死亡和重生不带来任何损伤。换句话说，服务器只是一个硬件，执行你的代码一段时间后，可以更换。
-这个方法:
-- 允许动态添加和删除服务器，无任何负面影响； 
-- 简化了维护，因为它使我们不必费精力对每个服务器状态进行评估。
+- 通过动态增减服务器实现弹性扩缩容，而不会产生任何副作用。
+- 简化运维工作，无需再逐台排查和评估每台服务器的状态。
 
 <br/><br/>
 
-
-### 代码示例: 反模式
+### 代码示例：反面模式
 
 ```javascript
-//典型错误1: 保存上传文件在本地服务器上
-var multer  = require('multer') // 处理multipart上传的express中间件
-var upload = multer({ dest: 'uploads/' })
+// 典型错误 1：将用户上传的文件保存在服务器本地
+const multer = require('multer'); // 用于处理 multipart 文件上传的 Express 中间件
+const upload = multer({ dest: 'uploads/' });
 
-app.post('/photos/upload', upload.array('photos', 12), function (req, res, next) {})
+app.post('/photos/upload', upload.array('photos', 12), (req, res, next) => {});
 
-//典型错误2: 在本地文件或者内存中，保存授权会话（密码）
-var FileStore = require('session-file-store')(session);
+// 典型错误 2：将认证会话（passport）存储在本地文件或内存中
+const FileStore = require('session-file-store')(session);
 app.use(session({
     store: new FileStore(options),
     secret: 'keyboard cat'
 }));
 
-//典型错误3: 在全局对象中保存信息
-Global.someCacheLike.result = {somedata}
+// 典型错误 3：将信息保存在全局对象上
+Global.someCacheLike.result = { somedata };
 ```
 
 <br/><br/>
 
-### 其他博客作者说什么
-摘自博客 [Martin Fowler](https://martinfowler.com/bliki/PhoenixServer.html):
-> ...某天，我有了启动一个对操作的认证服务的幻想。认证评估将由我和一位同事出现在企业数据中心，并通过一个棒球棒，一个电锯和一把水枪设置关键生产服务器。评估将基于操作团队需要多长时间才能重新运行所有应用程序。这可能是一个愚蠢的幻想，但有一个真正的智慧在这里。而你应该放弃棒球棒，去定期的几乎烧毁你的服务器，这是一个好的做法。服务器应该像凤凰，经常从灰烬中升起...
- 
+### 其他博客的观点
+
+摘自 [Martin Fowler](https://martinfowler.com/bliki/PhoenixServer.html) 的博客：
+> ……有一天我幻想着创办一项面向运维的认证服务。认证考核的方式是：我和一位同事走进公司的数据中心，拿着棒球棒、电锯和水枪去破坏核心生产服务器。评分标准取决于运维团队需要多长时间才能把所有应用重新恢复运行。这听起来像个荒唐的幻想，但其中蕴含着真知灼见。虽然你应该收起棒球棒，但定期在虚拟层面“烧毁”你的服务器是个好主意。服务器就应该像凤凰一样，定期从灰烬中重生……
+
 <br/><br/>

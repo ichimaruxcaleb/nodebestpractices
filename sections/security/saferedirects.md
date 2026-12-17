@@ -1,11 +1,11 @@
-# 避免不安全的重定向
+# 防止不安全的重定向
 
-### 一段解释
+### 一段话解释
 
-当我们在 Node.js 或者 Express 中实现重定向时，在服务器端进行输入校验非常重要。当攻击者发现你没有校验用户提供的外部输入时，他们会在论坛、社交媒体以和其他公共场合发布他们精心制作的链接来诱使用户点击，以此达到漏洞利用的目的。
+在 Node.js 和/或 Express 中实现重定向时，务必在服务端执行输入校验。
+如果攻击者发现你没有校验来自外部、由用户提供的输入，他们就可能通过在论坛、社交媒体和其他公共场所发布特制链接来利用这一漏洞，诱导用户点击。
 
-案例： express 使用用户输入的不安全的重定向
-
+示例：使用用户输入的不安全 Express 重定向
 ```javascript
 const express = require('express');
 const app = express();
@@ -19,23 +19,21 @@ app.get('/login', (req, res, next) => {
 }); 
 ```
 
-建议的避免不安全重定向的方案是，避免依赖用户输入的内容来进行重定向。如果一定要使用用户输入的内容，可以通过使用白名单重定向的方式来避免暴露漏洞。
+避免不安全重定向的建议修复方案是不要依赖用户输入。如果必须使用用户输入，可以使用安全重定向白名单来避免暴露漏洞。
 
-案例：使用白名单实现安全的重定向
-
+示例：安全重定向白名单
 ```javascript
 const whitelist = { 
   'https://google.com': 1 
 };
 
 function getValidRedirect(url) { 
-    // 检查url是否以/开头
+    // 检查 url 是否以单个斜杠开头
   if (url.match(/^\/(?!\/)/)) { 
-    // 前置我们的域名来确保（安全）
+    // 拼接我们的域名以确保安全
     return 'https://example.com' + url; 
   } 
-
-    // 否则对照白名单列表
+    // 否则对照白名单进行检查
   return whitelist[url] ? url : '/'; 
 }
 
@@ -48,12 +46,12 @@ app.get('/login', (req, res, next) => {
 }); 
 ```
 
-### 其他博主的看法
 
-来自博客[NodeSwat](https://blog.nodeswat.com/unvalidated-redirects-b0a2885720db)：
+### 其他博主的观点
 
-> 幸运的是，缓解此漏洞的方法非常简单-不要使用未经验证的用户输入作为重定向的基础。
+摘自 [NodeSwat](https://blog.nodeswat.com/unvalidated-redirects-b0a2885720db) 的博客：
+> 幸运的是，缓解这一漏洞的方法非常直接——不要将未经校验的用户输入作为重定向的依据。
 
-来自博客[Hailstone](https://blog.hailstone.io/how-to-prevent-unsafe-redirects-in-node-js/)：
+摘自 [Hailstone](https://blog.hailstone.io/how-to-prevent-unsafe-redirects-in-node-js/) 的博客：
+> 然而，如果服务端重定向逻辑不校验传入 url 参数的数据，你的用户最终可能会跳转到一个看起来与你的网站一模一样（examp1e.com），但实际上服务于网络犯罪黑客的网站！
 
-> 但是，如果服务器端的重定向逻辑没有对url参数的数据进行校验的话，则你的用户可能最终访问的地址跟你的地址看起来几乎完全一致（examp1e.com），但这最终满足了犯罪黑客们的需求。

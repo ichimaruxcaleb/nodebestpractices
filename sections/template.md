@@ -1,14 +1,14 @@
-# Title here
+# 在此填写标题
 
 <br/><br/>
 
-### One Paragraph Explainer
+### 一段话说明
 
-Text
+正文内容
 
 <br/><br/>
 
-### Code Example – explanation
+### 代码示例 – 说明
 
 ```javascript
 code here
@@ -16,7 +16,7 @@ code here
 
 <br/><br/>
 
-### Code Example – another
+### 代码示例 – 另一示例
 
 ```javascript
 code here
@@ -24,25 +24,25 @@ code here
 
 <br/><br/>
 
-### Blog Quote: "Title"
+### 博客摘录：“标题”
 
- From the blog, pouchdb.com ranked 11 for the keywords “Node Promises”
+ 摘自博客，pouchdb.com 在关键词“Node Promises”下的搜索排名第 11 位
 
- > …text here
+ > ……此处填写引文内容
 
 <br/><br/>
 
- ### Example: Complex methods analysis with CodeClimate (commercial)
+ ### 示例：使用 CodeClimate 进行复杂方法分析（商业版）
 
-![alt text](../assets/images/codeanalysis-climate-complex-methods.PNG "Complex methods analysis")
+![alt text](../assets/images/codeanalysis-climate-complex-methods.PNG "复杂方法分析")
 
-### Example: Code analysis trends and history with CodeClimate (commercial)
+### 示例：使用 CodeClimate 查看代码分析趋势与历史（商业版）
 
-![alt text](../assets/images/codeanalysis-climate-history.PNG "Code analysis history")
+![alt text](../assets/images/codeanalysis-climate-history.PNG "代码分析历史")
 
-### Example: Code analysis summary and trends with SonarQube (commercial)
+### 示例：使用 SonarQube 查看代码分析摘要与趋势（商业版）
 
-![alt text](../assets/images/codeanalysis-sonarqube-dashboard.PNG "Code analysis history")
+![alt text](../assets/images/codeanalysis-sonarqube-dashboard.PNG "代码分析历史")
 
 
 <br/><br/>

@@ -1,20 +1,20 @@
-# Test your middlewares in isolation
+# 隔离测试中间件（Middleware）
 
 <br/><br/>
 
-### One Paragraph Explainer
+### 一段话解析
 
-Many avoid Middleware testing because they represent a small portion of the system and require a live Express server. Both reasons are wrong — Middlewares are small but affect all or most of the requests and can be tested easily as pure functions that get `{req,res}` JS objects. To test a middleware function one should just invoke it and spy ([using Sinon for example](https://www.npmjs.com/package/sinon)) on the interaction with the {req,res} objects to ensure the function performed the right action. The library [node-mock-http](https://www.npmjs.com/package/node-mocks-http) takes it even further and factors the {req,res} objects along with spying on their behavior. For example, it can assert whether the http status that was set on the res object matches the expectation (See example below)
+许多人回避测试 Middleware，认为它们在系统中占比很小，而且需要启动完整的 Express 服务器。这两个理由都不成立——Middleware 虽然代码量小，但会影响全部或绝大多数请求，而且它们本质上只是接收 `{req,res}` JavaScript 对象的纯函数，非常容易测试。测试 Middleware 函数时，只需直接调用它，并监听（例如使用 [Sinon](https://www.npmjs.com/package/sinon)）其与 `{req,res}` 对象的交互，即可确保该函数执行了正确的操作。而 [node-mock-http](https://www.npmjs.com/package/node-mocks-http) 库则更进一步，能够直接构造 `{req,res}` 对象并追踪其行为。例如，它可以断言设置在 `res` 对象上的 HTTP 状态码是否符合预期（参见下方示例）。
 
 <br/><br/>
 
-### Code example: Testing middleware in isolation
+### 代码示例：隔离测试中间件
 
 ```javascript
-//the middleware we want to test
+// 待测的中间件
 const unitUnderTest = require("./middleware");
 const httpMocks = require("node-mocks-http");
-//Jest syntax, equivalent to describe() & it() in Mocha
+// Jest 语法，相当于 Mocha 中的 describe() 和 it()
 test("A request without authentication header, should return http status 403", () => {
   const request = httpMocks.createRequest({
     method: "GET",

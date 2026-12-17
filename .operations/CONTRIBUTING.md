@@ -1,61 +1,61 @@
-# Contribution guidelines
+# 贡献指南
 
-## Lovely & friendly atmosphere
+## 友善和谐的社区氛围
 
-Our code of conduct is 5 words long: we are all friends here
+我们的行为准则只有一句话：在这里，大家都是朋友。
 
-We recognize that being professional and kind are the same thing and strive to maximize our professionalism
+我们认为专业与友善本是一体，并致力于将专业精神发挥到极致。
 
-## Handling issues and PRs
+## 处理 Issue 和 PR
 
 <br/>
-In a nutshell, every issue is an opprtunity to gain new knowledge and attract new contributor. Therefore we aim for vast response and welcoming words 💚
+简而言之，每一个 Issue 都是获取新知识并吸引新贡献者的宝贵机会。因此，我们致力于给予充分的回应和热情的欢迎 💚
 
-When merging a new PR, add the contributor to our credits list using the all-contributors bot. Just include this text as a PR comment:
+合并新 PR 时，请使用 all-contributors 机器人将贡献者添加到鸣谢列表中。只需在 PR 评论中包含以下文本即可：
 
 `@all-contributors please add @username for content`
 
-The specific PR/issue resolustion depends on its kind:
+具体 Issue/PR 的处理方式取决于其类型：
 
-**A. New best practice or fundamental changes to existing content -** In that case, involve at least 1 other members to solicit enough feedback for this change. Start by greeting the contributor, ensure the formalities are fine, ensure it conforms to our [writing guidelines](./writing-guidelines.md), ensure enough information was provided and then get at least 1 more collaborators and allow at least a week for comments
+**A. 新增最佳实践或对现有内容进行重大修改 -** 在这种情况下，请至少邀请 1 位其他成员参与，以征集足够的反馈。首先向贡献者致意，确保各项规范无误、符合我们的[写作指南](./writing-guidelines.md)，确认所提供的信息足够充分，然后再邀请至少 1 位其他协作者，并预留至少一周时间供大家发表意见。
 
-**B. Plain text change (e.g. Grammar correctness) -** When super-simple wording edits are proposed (i.e. not new content rather language correctness), one can just greet, approve and merge immediately
+**B. 纯文本修改（例如语法纠错） -** 当仅涉及非常简单的文字微调（即并非新增内容，而是语言准确性修正）时，直接向对方致意、批准并立即合并即可。
 
-**C. Translations to a new (not existing) language -** When offered to add new language, greet the person and paste our [translation guidelines](./common-answers.md)
+**C. 新增（尚不存在的）语言翻译 -** 当有人提出新增语言翻译时，请向其致意并贴出我们的[翻译指南](./common-answers.md)。
 
-**D. Edits to existing translations -** If the change can be inferred by the reviewer (e.g., a change of a symbol, number or just date update) then feel free to merge alone. If familiarity with the language is needed, tag the original translator and ask for feedback. The translators name can be found in the home page under "Translations"
+**D. 修改已有翻译 -** 如果修改内容对审阅者而言显而易见（例如修改符号、数字或仅更新日期），则可以自行直接合并。如果需要熟悉该语言才能判断，请 @ 原译者并征求反馈。译者名单可在主页的“Translations（翻译）”部分下找到。
 
-**D. Dicussions and ideas -** When a technical discussion or just general conversation is brought into a new issue, apply your own judgements whether to tag other collaborators
+**D. 讨论与想法 -** 当新 Issue 提出技术讨论或一般性交流时，请自行判断是否需要 @ 其他协作者。
 
+## 值得关注的参考资料
 
-## Assets to be aware of
+- 我们的内容写作指南[可在此处查看](./writing-guidelines.md)
+- Issue/PR 的常见问题与解答[可在此处查看](./common-answers.md)
 
-- Our content writing guidelines [can be found here](./writing-guidelines.md)
-- Common questions and answers to issues/PRs [can be found here](./common-answers.md)
+## 提交前检查
 
-## Precommit
-
-Before pushing, verify your Markdown passes [the linter](https://www.npmjs.com/package/markdownlint-cli) :
+在推送代码之前，请验证你的 Markdown 文件能够通过[代码检查工具（linter）](https://www.npmjs.com/package/markdownlint-cli)：
 
 ```bash
 npm run lint
 ```
-For example fix basic errors : 
+
+例如，自动修复基础格式错误：
 
 ```bash
 npm run lint --fix
 ```
 
-## Contribution model
+## 贡献协作模型
 
-### Steering committee 🏆
+### 指导委员会（Steering committee）🏆
 
-Members of the steering committee work together to provide guidance and future direction to the project. Each committee member has a particular expertise which they share their knowledge on, and work to lead further improvements to the project in that area. The steering committee members are responsible for approving new best practices, and ensuring current best practices remain relevant.
+指导委员会成员通力合作，为项目提供方向指引和未来规划。每位委员会成员都在特定领域拥有专长，他们分享自己的专业知识，并主导推动项目在该领域的持续改进。指导委员会成员负责审批新的最佳实践，并确保现有的最佳实践始终紧跟时代、具有参考价值。
 
-### Collaborators 👍
+### 协作者（Collaborators）👍
 
-Collaborators are members who are contributing to the repository on a regular basis, through suggesting new best practices, triaging issues, reviewing pull requests and more. Along with the steering committee, each collaborator leads a project tracked under our Github projects.
+协作者是指长期定期为仓库做出贡献的成员，包括提出新的最佳实践、分类整理 Issue、审阅 Pull Request 等。与指导委员会一起，每位协作者都会负责一个在我们的 GitHub Projects 中追踪的项目。
 
-The role is in place to help the steering committee ensure that the content provided is of high standard, up-to-date with the industry, and available in many languages. Members who frequently participate in these activities will be invited to become a collaborator, based on the quality of their contributions.
+设立该角色是为了协助指导委员会，确保项目内容保持高水准、与行业前沿保持同步，并提供多语言版本。经常参与上述活动且贡献质量优异的成员，将受邀成为协作者。
 
-The steering committee periodically reviews the collaborator list to identify inactive collaborators. Inactive collaborators can choose to either continue in or step down from their role, in which case they are acknowledged as a past collaborator. They may later request that the steering committee restore them to active status.
+指导委员会会定期审视协作者名单，以识别处于非活跃状态的协作者。非活跃协作者可以选择继续留任或卸任当前角色；若选择卸任，他们将被列入往届协作者（past collaborator）致谢名单。此后，他们也可以随时向指导委员会申请恢复为活跃状态。

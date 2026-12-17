@@ -1,30 +1,31 @@
-# Avoid publishing secrets to the npm registry
+# 避免将密钥发布到 npm 仓库
 
-### One Paragraph Explainer
-Precautions should be taken to avoid the risk of accidentally publishing secrets to public npm registries. An `.npmignore` file can be used to blacklist specific files or folders, or the `files` array in `package.json` can act as a whitelist.
+### 一段话解析
 
-To gain a view of what npm publish will really publish to the registry, the `--dry-run` flag can be added the npm publish command to provide a verbose view of the tarbell package created.
+应采取预防措施，避免意外将密钥发布到公共 npm 仓库的风险。可以使用 `.npmignore` 文件将特定文件或目录列入黑名单，或者使用 `package.json` 中的 `files` 数组作为白名单。
 
-It is important to note that if a project is utilising both `.npmignore` and `.gitignore` files, everything which isn't in `.npmignore` is published to the registry(i.e. the `.npmignore` file overrides the `.gitignore`). This condition is a common source of confusion and is a problem that can lead to leaking secrets. Developers may end up updating the `.gitignore` file, but forget to update `.npmignore` as well, which can lead to a potentially sensitive file not being pushed to source control, but still being included in the npm package.
+为了查看 `npm publish` 实际会向仓库发布哪些内容，可以在 `npm publish` 命令中添加 `--dry-run` 标志，从而详细预览生成的 tarball 压缩包内容。
 
-### Code example
-Example .npmignore file
+需要注意的是，如果一个项目同时使用了 `.npmignore` 和 `.gitignore` 文件，所有未列在 `.npmignore` 中的文件都会被发布到仓库（即 `.npmignore` 文件会覆盖 `.gitignore`）。这种情况经常造成混淆，并可能导致密钥泄露。开发者可能会更新 `.gitignore` 文件，却忘记同步更新 `.npmignore`，从而导致潜在的敏感文件虽然没有被推送到源码仓库，但仍然被打包进了 npm 包中。
+
+### 代码示例
+`.npmignore` 文件示例
 ```
-# Tests
+# 测试
 test
 coverage
 
-# Build tools
+# 构建工具
 .travis.yml
 .jenkins.yml
 
-# Environment
+# 环境配置
 .env
 .config
 
 ```
 
-Example use of files array in package.json
+`package.json` 中 `files` 数组的用法示例
 
 ```json
 { 
@@ -35,10 +36,10 @@ Example use of files array in package.json
 }
 ```
 
-### What other bloggers say
+### 其他博主的观点
 
-From the blog by [Liran Tal & Juan Picado at Snyk](https://snyk.io/blog/ten-npm-security-best-practices/):
-> ... Another good practice to adopt is making use of the files property in package.json, which works as a whitelist and specifies the array of files to be included in the package that is to be created and installed (while the ignore file functions as a blacklist). The files property and an ignore file can both be used together to determine which files should explicitly be included, as well as excluded, from the package. When using both, the former the files property in package.json takes precedence over the ignore file.
+摘自 [Snyk 的 Liran Tal 与 Juan Picado](https://snyk.io/blog/ten-npm-security-best-practices/) 的博客文章：
+> ……另一个值得采纳的好做法是利用 `package.json` 中的 `files` 属性，它作为白名单，明确指定要包含在待创建和安装的包中的文件数组（而 ignore 文件则作为黑名单）。`files` 属性和 ignore 文件可以结合使用，以决定哪些文件应被显式包含或排除在包之外。两者同时使用时，`package.json` 中的 `files` 属性优先级高于 ignore 文件。
 
-From the [npm blog](https://blog.npmjs.org/post/165769683050/publishing-what-you-mean-to-publish)
-> ... When you run npm publish, npm bundles up all the files in the current directory. It makes a few decisions for you about what to include and what to ignore. To make these decisions, it uses the contents of several files in your project directory. These files include .gitignore, .npmignore, and the files array in the package.json. It also always includes certain files and ignores others.
+摘自 [npm 官方博客](https://blog.npmjs.org/post/165769683050/publishing-what-you-mean-to-publish)：
+> ……当你运行 `npm publish` 时，npm 会打包当前目录下的所有文件。它会替你决定哪些内容应该包含、哪些应该忽略。为了做出这些决定，它会读取项目目录中多个文件的内容，包括 `.gitignore`、`.npmignore` 以及 `package.json` 中的 `files` 数组。此外，它还会始终包含某些固定文件并忽略另一些固定文件。

@@ -1,15 +1,17 @@
-# 在客户端隐藏错误详情
+# 向客户端隐藏错误详情
 
-### 一段解释
+### 一段话解释
 
-在生产环境中，应该避免在客户端暴露应用程序的错误详情，因为这会带来暴露程序敏感信息的风险，比如：服务器文件路径、使用的第三方模块以及其他可能被攻击者利用的内部工作流程信息等。Express拥有内置的错误处理机制，以此来处理好在程序中可能会出现的任何错误。默认的错误处理中间件方法被添加到了中间件堆栈的最后面。如果你传了一个错误给`next()`，又没有通过自定义的错误处理机制来处理它，这个错误会被Express内置的错误处理机制处理；这个错误会被写到客户端的堆栈跟踪信息里。当`NODE_ENV`被设置为`development`的时候，才会把详细的错误信息写到客户端，但是当`NODE_ENV`被设置为`production`的时候，不会把详细的堆栈跟踪信息写入到客户端，只会返回HTTP的响应码。
+在生产环境中应避免向客户端暴露应用的错误详情，因为这可能会泄露服务器文件路径、所使用的第三方模块以及应用内部工作流等敏感信息，从而被攻击者利用。
+Express 自带一个内置错误处理器，负责处理应用中可能遇到的任何错误。这个默认的错误处理中间件函数会被添加到中间件函数栈的末尾。
+如果你将错误传递给 `next()` 且没有在自定义错误处理器中处理它，Express 内置错误处理器就会接管并将错误连同堆栈跟踪（stack trace）一起返回给客户端。当 `NODE_ENV` 设置为 `development` 时会出现这种行为；而当 `NODE_ENV` 设置为 `production` 时，则不会返回堆栈跟踪，仅返回 HTTP 响应状态码。
 
-### 代码示例：Express错误处理
+### 代码示例：Express 错误处理器
 
-``` javascript
-// 生产环境错误处理
-// 不把堆栈跟踪信息展示给用户看
-app.use(function(err, req, res, next) {
+```javascript
+// 生产环境错误处理器
+// 不向用户泄露堆栈跟踪
+app.use((err, req, res, next) => {
     res.status(err.status || 500);
     res.render('error', {
         message: err.message,
@@ -18,6 +20,6 @@ app.use(function(err, req, res, next) {
 });
 ```
 
-### 其他资源
+### 延伸阅读
 
-🔗 [Express.js 错误处理相关文档](https://expressjs.com/en/guide/error-handling.html)
+🔗 [Express.js 错误处理文档](https://expressjs.com/en/guide/error-handling.html)

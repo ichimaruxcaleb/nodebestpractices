@@ -1,11 +1,28 @@
-# 应用程序分层，保持Express在其边界内
+# 为应用分层，将 Express 限制在其边界之内
 
 <br/><br/>
- 
- ### 将组件代码分成web, services, DAL层
-![alt text](../../assets/images/structurebycomponents.PNG "Separate component code into layers")
 
- <br/><br/> 
+### 将组件代码拆分为 3 层
 
-### 1分钟说明：混合层的缺点
-![alt text](../../assets/images/keepexpressinweb.gif "The downside of mixing layers")
+每个组件的根目录下都应包含 3 个文件夹，分别代表每笔事务中的通用关注点与阶段：
+
+```bash
+my-system
+├─ apps (components)
+│  ├─ component-a
+   │  ├─ entry-points
+   │  │  ├─ api # 控制器放在这里
+   │  │  ├─ message-queue # 消息消费者放在这里
+   │  ├─ domain # 功能与流程：DTO、服务、业务逻辑
+   │  ├─ data-access # 数据库调用（含/不含 ORM）
+```
+
+**- Entry-points（入口层） -** 这是请求与业务流程的起点，无论是 REST API、GraphQL、消息队列、定时任务，还是应用的其他任何_入口_。这一层的职责非常精简——将传入载荷（例如 JSON）适配为应用内部格式（包括初步校验）、调用领域层/逻辑层并返回响应。通常只需几行代码即可完成。很多人把这类代码称为“控制器（controller）”，但从技术上讲，它只是一个适配器。
+
+**- Domain（领域层） -** 这是应用流程、业务逻辑和数据的所在之处。该层接收与协议无关的载荷（即普通 JavaScript 对象），并同样返回普通 JavaScript 对象。从技术上讲，它包含服务（services）、DTO/实体（entities）以及调用外部服务的客户端等通用代码对象，通常还会调用数据访问层来读取或持久化信息。
+
+**- Data-access（数据访问层） -** 这是应用中存放与数据库交互代码的地方。理想情况下，它应该对外暴露一个接收并返回与数据库无关的普通 JavaScript 对象的接口（即仓储模式，repository pattern）。这一层会涉及查询构建器、ORM、数据库驱动以及其他实现库等数据库辅助工具。
+
+**这样做的优势是什么？-** 当拥有能够快速新增 API 调用和数据库查询的灵活基础设施时，开发者就可以专注于 `domain` 文件夹，从而更快地编写功能代码。换句话说，花在技术琐事上的时间更少，投入在创造高附加值工作上的时间更多。这是 DDD（领域驱动设计）、六边形架构（Hexagonal）、整洁架构（Clean Architecture）等大多数软件架构共同的核心特征。此外，当领域层不感知任何边缘协议时，它就能服务于任何客户端，而不仅仅是 HTTP 调用。
+
+**为什么不用 MVC 或整洁架构（Clean Architecture）？-** 三层架构模式在实现分离目标与保持结构简单之间取得了很好的平衡。它没有过多的抽象——每一层都对应着每个请求都会经过的真实物理层级。相比之下，MVC 是一种过于简化的模式，其中 V 和 C 只占几行代码，而 M 则几乎包罗万象。整洁架构虽然抽象程度高、能实现更彻底的解耦，但复杂度上升所带来的成本却高得不成比例。

@@ -1,10 +1,10 @@
-# Validate the incoming JSON schemas
+# 验证传入的 JSON Schema
 
-### One Paragraph Explainer
+### 一段话解释
 
-Validation is about being very explicit on what payload our app is willing to accept and failing fast should the input deviate from the expectations. This minimizes the attacker's surface who can no longer try out payloads with a different structure, values and length. Practically it prevents attacks like DDOS (code is unlikely to fail when the input is well defined) and Insecure Deserialization (JSON contain no surprises). Though validation can be coded or relied upon classes and types (TypeScript, ES6 classes) the community seems to increasingly like JSON-based schemas as these allow declaring complex rules without coding and share the expectations with the frontend. JSON-schema is an emerging standard that is supported by many npm libraries and tools (e.g. [jsonschema](https://www.npmjs.com/package/jsonschema), [Postman](http://blog.getpostman.com/2017/07/28/api-testing-tips-from-a-postman-professional/)), [joi](https://www.npmjs.com/package/@hapi/joi) is also highly popular with sweet syntax. Typically JSON syntax can't cover all validation scenario and custom code or pre-baked validation frameworks like [validator.js](https://github.com/chriso/validator.js/) come in handy. Regardless of the chosen syntax, ensure to run the validation as early as possible - For example, by using Express middleware that validates the request body before the request is passed to the route handler
+输入验证的核心在于非常明确地界定应用愿意接收什么样的数据载荷（payload），并在输入偏离预期时快速失败（fail fast）。这能够最大限度地缩小攻击面，使攻击者无法再尝试使用不同结构、取值和长度的载荷进行试探。在实践中，它能有效防范诸如 DDoS（当输入定义清晰时代码不容易崩溃）以及不安全反序列化（JSON 中不会出现意外内容）等攻击。虽然验证逻辑可以通过代码编写或依赖类和类型系统（TypeScript、ES6 类）来实现，但社区似乎越来越青睐基于 JSON 的 Schema，因为它们允许在不编写验证代码的情况下声明复杂规则，还能与前端共享这些预期契约。JSON-Schema 是一项新兴标准，已获得众多 npm 库和工具的支持（例如 [jsonschema](https://www.npmjs.com/package/jsonschema)、[Postman](http://blog.getpostman.com/2017/07/28/api-testing-tips-from-a-postman-professional/)），同时拥有优雅语法的 [joi](https://www.npmjs.com/package/@hapi/joi) 也非常受欢迎。通常仅靠 JSON 语法无法覆盖所有验证场景，此时自定义代码或现成的验证框架（如 [validator.js](https://github.com/chriso/validator.js/)）就能派上用场。无论选择哪种语法，都务必尽可能早地执行验证——例如，使用 Express 中间件在请求传递给路由处理函数之前就对请求体进行校验。
 
-### Example - JSON-Schema validation rules
+### 示例 - JSON-Schema 验证规则
 
 ```json
 {
@@ -27,7 +27,7 @@ Validation is about being very explicit on what payload our app is willing to ac
 ```
 
 
-### Example - Validating an entity using JSON-Schema
+### 示例 - 使用 JSON-Schema 验证实体
 
 ```javascript
 const JSONValidator = require('jsonschema').Validator;
@@ -41,28 +41,28 @@ class Product {
   }
 
   static get schema() {
-    //define JSON-Schema, see example above
+    // 定义 JSON-Schema，参见上文示例
   }
 }
 
 ```
 
-### Example - Usage of middleware validator
+### 示例 - 使用验证器中间件
 
 ```javascript
-// The validator is a generic middleware that gets the entity it should validate and takes care to return
-// HTTP status 400 (Bad Request) should the body payload validation fail
+// validator 是一个通用中间件，它接收需要验证的实体，
+// 并在请求体载荷校验失败时负责返回 HTTP 400（Bad Request）状态码
 router.post('/' , **validator(Product.validate)**, async (req, res, next) => {
-    // route handling code goes here
+    // 此处编写路由处理逻辑
 });
 
 ```
 
 
 
-### What other bloggers say
+### 其他博主的观点
 
-From the blog [Gergely Nemeth](https://nemethgergely.com/blog/nodejs-security-overview):
-> Validating user input is one of the most important things to do when it comes to the security of your application. Failing to do it correctly can open up your application and users to a wide range of attacks, including command injection, SQL injection or stored cross-site scripting.<br/>
+摘自 [Gergely Nemeth](https://nemethgergely.com/blog/nodejs-security-overview) 的博客：
+> 验证用户输入是保障应用安全最重要事项之一。未能正确执行输入验证，可能会使你的应用和用户暴露在多种攻击风险之下，包括命令注入、SQL 注入或存储型跨站脚本攻击（XSS）。<br/>
 
-To validate user input, one of the best libraries you can pick is joi. Joi is an object schema description language and validator for JavaScript objects.
+要验证用户输入，你可以选择的最佳库之一是 joi。Joi 是一个面向 JavaScript 对象的对象 Schema 描述语言和验证器。

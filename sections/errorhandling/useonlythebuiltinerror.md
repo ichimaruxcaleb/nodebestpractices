@@ -1,80 +1,117 @@
-#  仅使用内建的错误对象
+# 仅使用内置的 Error 对象
 
+### 一段话说明
 
-### 一段解释
+JavaScript 本身的宽松特性加上多样化的控制流方式（如 EventEmitter、回调函数、Promise 等），导致开发者抛出错误的方式五花八门——有人直接抛出字符串，有人则定义自己的自定义类型。使用 Node.js 内置的 `Error` 对象有助于在自有代码与第三方库之间保持统一性，同时也能保留堆栈跟踪（StackTrace）等关键信息。抛出异常时，通常建议附带额外的上下文属性，例如错误名称以及关联的 HTTP 状态码。为了兼顾这种统一性与良好的实践，可以考虑为 `Error` 对象扩展额外属性，但注意不要过度设计。通常较好的做法是只继承一次内置的 `Error` 对象，创建一个用于所有应用级错误的 `AppError`，并将区分不同错误种类所需的数据作为参数传入，而无需为每种错误情况分别继承 `Error`（例如 `DbError`、`HttpError` 等）。参见下面的代码示例。
 
-JS天生的宽容性及其多变的代码流选项（例如 EventEmitter, Callbacks, Promises等等）使得开发者有太多引发错误的方式 – 有些人使用字符串，有些人使用自定义的类型。使用Node.js的内置错误对象有助于在你的代码和第三方库之间保持一致性，它还保留了重要信息，比如StackTrace。当引发异常时，给异常附加上下文属性（如错误名称和相关的HTTP错误代码）通常是一个好的习惯。要实现这种一致性和实践，请考虑使用附加属性扩展错误对象，见下面的代码示例。
-
-
-### 代码示例 – 正确做法
+### 代码示例 —— 正确做法
 
 ```javascript
-//从典型函数抛出错误, 无论是同步还是异步
+// 从常规函数（同步或异步）中抛出 Error
 if(!productToAdd)
-    throw new Error("How can I add new product when no value provided?");
+    throw new Error('How can I add new product when no value provided?');
 
-//从EventEmitter抛出错误
+// 从 EventEmitter 中“抛出” Error
 const myEmitter = new MyEmitter();
 myEmitter.emit('error', new Error('whoops!'));
 
-//从promise抛出错误
- return new promise(function (resolve, reject) {
-    Return DAL.getProduct(productToAdd.id).then((existingProduct) => {
-        if(existingProduct != null)
-            reject(new Error("Why fooling us and trying to add an existing product?"));
-
+// 从 Promise 中“抛出” Error
+const addProduct = async (productToAdd) => {
+  try {
+    const existingProduct = await DAL.getProduct(productToAdd.id);
+    if (existingProduct !== null) {
+      throw new Error('Product already exists!');
+    }
+  } catch (err) {
+    // ...
+  }
+}
 ```
 
-### 代码示例 – 反例
+### 代码示例 —— 反模式
 
 ```javascript
-//抛出字符串错误缺少任何stack trace信息和其他重要属性
+// 直接抛出字符串会丢失堆栈跟踪信息及其他重要的数据属性
 if(!productToAdd)
-    throw ("How can I add new product when no value provided?");
-
+    throw ('How can I add new product when no value provided?');
 ```
 
-### 代码示例 – 更好做法
+### 代码示例 —— 更好的做法
+
+<details>
+<summary><strong>Javascript</strong></summary>
 
 ```javascript
-//从node错误派生的集中错误对象
-function appError(name, httpCode, description, isOperational) {
+// 继承自 Node.js Error 的集中式错误对象
+function AppError(name, httpCode, description, isOperational) {
     Error.call(this);
     Error.captureStackTrace(this);
     this.name = name;
-    //...在这赋值其它属性
+    // ...在此赋值其他属性
 };
 
-appError.prototype = Object.create(Error.prototype);
-appError.prototype.constructor = appError;
+AppError.prototype = Object.create(Error.prototype);
+AppError.prototype.constructor = AppError;
 
-module.exports.appError = appError;
+module.exports.AppError = AppError;
 
-//客户端抛出一个错误
+// 调用方抛出异常
 if(user == null)
-  throw new appError(commonErrors.resourceNotFound, commonHTTPErrors.notFound, "further explanation", true)
+    throw new AppError(commonErrors.resourceNotFound, commonHTTPErrors.notFound, 'further explanation', true)
 ```
+</details>
 
-### 博客引用：“I don’t see the value in having lots of different types”
+<details>
+<summary><strong>Typescript</strong></summary>
 
-摘自博客Ben Nadel, 对于关键字“Node.JS错误对象”，排名第五
+```typescript
+// 继承自 Node.js Error 的集中式错误对象
+export class AppError extends Error {
+  public readonly name: string;
+  public readonly httpCode: HttpCode;
+  public readonly isOperational: boolean;
 
-> … 就我个人而言，我没看到弄很多不同类型的错误对象的价值 – JavaScript作为一种语言，似乎不适合基于构造函数的错误捕获。因此，区分对象属性似乎比区分构造函数类型容易得多…
+  constructor(name: string, httpCode: HttpCode, description: string, isOperational: boolean) {
+    super(description);
 
-### 博客引用: "字符串不是错误"
+    Object.setPrototypeOf(this, new.target.prototype); // 恢复原型链
 
-摘自博客 devthought.com, 对于关键字 “Node.JS error object” 排名第6
+    this.name = name;
+    this.httpCode = httpCode;
+    this.isOperational = isOperational;
 
-> … 传递字符串而不是错误会导致模块间协作性降低。它打破了和API的约定，可能在执行`instanceof`这样的错误检查，或想了解更多关于错误的信息。正如我们将看到的，错误对象在现代JavaScript引擎中拥有非常有趣的属性，同时保留传递给构造函数的消息…
+    Error.captureStackTrace(this);
+  }
+}
 
-### 博客引用: "从Error对象继承不会增加太多的价值"
+// 调用方抛出异常
+if(user == null)
+    throw new AppError(commonErrors.resourceNotFound, commonHTTPErrors.notFound, 'further explanation', true)
+```
+</details>
 
-摘自博客 machadogj
+*关于 TypeScript 中 `Object.setPrototypeOf` 的说明：https://www.typescriptlang.org/docs/handbook/release-notes/typescript-2-2.html#support-for-newtarget*
 
-> … 我对Error类的一个问题是不太容易扩展。当然, 您可以继承该类并创建自己的Error类, 如HttpError、DbError等。然而, 这需要时间, 并且不会增加太多的价值, 除非你是在做一些关于类型的事情。有时, 您只想添加一条消息, 并保留内部错误, 有时您可能希望使用参数扩展该错误, 等等…
+### 博客引用：“我看不出定义大量不同错误类型的价值”
 
-### 博客引用: "Node.js引发的所有JavaScript和系统错误都继承自Error"
+摘自 Ben Nadel 的博客（关键词“Node.js error object”搜索排名第 5）：
 
-摘自 Node.JS 官方文档
+> ……“就个人而言，我看不出定义大量不同类型错误对象（相对于只用一种）有什么价值——JavaScript 这门语言本身并不倾向于基于构造函数的错误捕获方式。因此，通过对象属性来区分错误，远比通过构造函数类型来区分要容易得多……”
 
-> … Node.js引发的所有JavaScript和系统错误继承自，或是JavaScript标准错误类的实例, 这保证至少提供了该类的可用属性。一个通用的JavaScript错误对象, 它不表示错误为什么发生的任何特定环境。错误对象捕获一个"stack trace", 详细说明了错误被实例化时在代码中的点, 并可能提供错误的文本描述。由Node.js生成的所有错误, 包括所有的系统和JavaScript错误, 都将是Error类的实例, 或继承自Error类 …
+### 博客引用：“字符串不是错误”
+
+摘自 devthought.com 博客（关键词“Node.js error object”搜索排名第 6）：
+
+> ……传递字符串而不是 Error 对象会降低模块之间的互操作性。这会破坏那些可能执行 `instanceof Error` 检查或希望获取更多错误信息的 API 的契约。正如我们所见，在现代 JavaScript 引擎中，Error 对象除了保存传给构造函数的消息外，还拥有许多非常有用的属性……
+
+### 博客引用：“继承 Error 并不会带来太多价值”
+
+摘自 machadogj 博客：
+
+> ……我觉得 `Error` 类的一个问题在于它并不那么容易继承。当然，你可以继承它并创建自己的错误类，如 `HttpError`、`DbError` 等。不过，除非你正在处理类型相关的需求，否则这样做既耗时又不会带来太多额外价值（相比仅继承一次创建 `AppError` 而言）。很多时候，你只是想附加一条消息并保留内部错误，或者有时想通过参数来扩展错误信息，仅此而已……
+
+### 博客引用：“Node.js 抛出的所有 JavaScript 和系统错误都继承自 Error”
+
+摘自 Node.js 官方文档：
+
+> ……Node.js 抛出的所有 JavaScript 错误和系统错误都继承自标准 JavaScript `Error` 类（或者是它的实例），并保证至少提供该类上的所有属性。通用的 JavaScript `Error` 对象本身并不指明错误发生的具体原因。`Error` 对象会捕获“堆栈跟踪（stack trace）”，详细记录代码中实例化该 `Error` 的位置，并可提供错误文本描述。Node.js 生成的所有错误（包括所有系统错误和 JavaScript 错误）都将是 `Error` 类的实例或继承自 `Error` 类……

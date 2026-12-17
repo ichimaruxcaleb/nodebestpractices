@@ -1,12 +1,12 @@
 
-Large Docker images can lead to higher exposure to vulnerabilities and increased resource consumption. Often you don't need certain packages installed at runtime that are needed for building.
-Pulling and storing larger images will become more expensive at scale, when dealing with larger images. By design minimal images may not come with common libraries needed for building native modules or packages useful for debugging (e.g. curl) pre-installed.
-Using the Alpine Linux variants of images can lead to a reduced footprint in terms of resources used and the amount of attack vectors present in fully-featured systems. The Node.js v14.4.0 Docker image is ~345MB in size versus ~39MB for the Alpine version, which is almost 10x smaller.
-A Slim variant based on Debian, which is only 38MB in size and contains the minimal packages needed to run Node.js, is also a great choice.
+体积庞大的 Docker 镜像不仅会增加暴露漏洞的风险，还会导致更高的资源消耗。通常，你在运行时并不需要某些仅在构建阶段才用得到的软件包。
+当大规模使用体积更大的镜像时，拉取和存储镜像的成本也会随之变得昂贵。从设计上讲，精简镜像可能不会预先安装用于编译原生模块的常见库，或是便于调试的软件包（例如 curl）。
+使用基于 Alpine Linux 的镜像变体，可以有效减少资源占用，并降低完整系统中所存在的攻击面数量。Node.js v14.4.0 的标准 Docker 镜像体积约为 345MB，而 Alpine 版本仅约 39MB，小了将近 10 倍。
+基于 Debian 的 Slim 变体体积也只有 38MB，其中只包含运行 Node.js 所需的最小软件包，同样是一个很好的选择。
 
-### Blog Quote: "If you want to shrink your Docker images, have your services start faster and be more secure then try Alpine out."
+### 博客引述：“如果你想缩小 Docker 镜像体积、让服务启动更快并提升安全性，那就试试 Alpine 吧。”
 
-From [Nick Janetakis' blog](https://nickjanetakis.com/blog/the-3-biggest-wins-when-using-alpine-as-a-base-docker-image)
+摘自 [Nick Janetakis 的博客](https://nickjanetakis.com/blog/the-3-biggest-wins-when-using-alpine-as-a-base-docker-image)
 
-> It’s no secret by now that Docker is heavily using Alpine as a base image for official Docker images. This movement started near the beginning of 2016. [...]
-  When pulling down new Docker images onto a fresh server, you can expect the initial pull to be quite a bit faster on Alpine. The slower your network is, the bigger the difference it will be. [...] Another perk of being much smaller in size is that the surface area to be attacked is much less. When there’s not a lot of packages and libraries on your system, there’s very little that can go wrong.
+> 如今众所周知，Docker 正在大量采用 Alpine 作为官方 Docker 镜像的基础镜像。这一趋势大约从 2016 年初就开始了。[...]
+  当把新的 Docker 镜像拉取到一台全新的服务器时，你可以预期 Alpine 镜像的首次拉取速度会快得多。你的网络越慢，这种差距就越明显。[...] 体积更小带来的另一个好处是受攻击面大幅减小。当系统上没有那么多软件包和库时，出问题的可能性也就微乎其微。

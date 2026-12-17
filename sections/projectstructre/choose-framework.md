@@ -1,39 +1,39 @@
-# Consider all the consequences when choosing the main framework
+# 选择主框架时应充分考虑所有影响
 
 <br/><br/>
 
-### Recommended frameworks: Pros and cons
+### 推荐框架：优缺点对比
 
-Unlike other choices, choosing the core framework determines strategic factors like the development style and how likely the team is to hit a wall. We believe that framework popularity is a supreme consideration and put our focus on the top 4 most popular frameworks in terms of downloads and GitHub stars. The text below outlines the pros and cons of each framework and how to match a framework to the right application type
+与其他技术选型不同，核心框架的选择决定了开发风格以及团队日后撞墙的概率等战略性因素。我们认为框架的流行度是最重要的考量指标，因此将重点放在下载量和 GitHub Star 数排名前四的热门框架上。下文概述了各个框架的优缺点，以及如何将框架与合适的应用类型相匹配。
 
 **express.js**
 
-Pros: Unmatched popularity; gigantic eco-system of extensions and middleware; simple to learn and use; familiar to almost every Node.js developer; tons of community articles and videos are based on express
+优点：无与伦比的流行度；极其庞大的扩展与中间件生态；易于上手和使用；几乎所有 Node.js 开发者都对其十分熟悉；社区中有海量基于 express 的文章和视频。
 
-Cons: Covers a small subset of a typical application needs - merely a web server that invokes the app function per URL. Choosing express means leaving a handful of app concerns uncovered; outdated mechanics - no native support for async-await; barely maintained and updated; Slower than others
+缺点：仅覆盖典型应用需求中的一小部分——本质上只是一个按 URL 调用应用函数的 Web 服务器，选择 express 意味着应用中的许多关注点需要自行解决；机制较为陈旧——原生不支持 async-await；几乎不再积极维护和更新；性能比其他框架慢。
 
 **Nest.js**
 
-Pros: More batteries than any other option - covers many application concern including message queues, scheduled jobs and more; OOP-style is an advantage for teams who appreciate this design style; awesome docs; well-maintained; high popularity with a vibrant community
+优点：比其他任何方案都更加“开箱即用（batteries-included）”——覆盖了消息队列、定时任务等诸多应用关注点；面向对象的编程风格（OOP）对于偏爱这种设计范式的团队是一大优势；文档非常出色；维护积极；流行度高且社区活跃。
 
-Cons: High-level abstractions that cloud built-in Node.js conventions; The inclusion of many features, heavy usage of TypeScript and reference to sophisticated patterns might push teams for increased complexity; Steeper learning curve due to a handful of unique narratives (e.g., interceptors, guards, modules, and more); Highly opinionated
+缺点：高层抽象掩盖了 Node.js 原生的惯用法；包含大量特性、重度使用 TypeScript 以及引入复杂设计模式，可能会促使团队写出复杂度更高的代码；由于引入了不少独有概念（如拦截器 interceptor、守卫 guard、模块 module 等），学习曲线较陡峭；强约定性（highly opinionated）。
 
 **Fastify**
 
-Pros: Relatively simple and lean; mostly based on Node.js/JavaScript standards; relatively shallow learning curve; with its official plugins cover many application concerns though not as rich as Nest.js;
+优点：相对简单精干；主要基于 Node.js/JavaScript 标准；学习曲线相对平缓；借助官方插件即可覆盖许多应用关注点（尽管丰富度不如 Nest.js）。
 
-Cons: Younger than others and not as popular yet; smaller eco-system compared to express and Nest.js
+缺点：相比其他框架较年轻，尚未达到同等流行度；生态系统规模比 express 和 Nest.js 小。
 
 **Koa**
 
-Pros: When compared with express: it's Simpler and nimbler; modern API with async/await support; better performance
+优点：与 express 相比更简洁、更轻量；拥有支持 async/await 的现代 API；性能更好。
 
-Cons: Covers a small subset of a typical application needs - leaves a handful of app concerns uncovered; Not as popular as express and Nest.js
+缺点：仅覆盖典型应用需求中的一小部分——许多应用关注点需要自行解决；流行度不如 express 和 Nest.js。
 
-### A brief choosing guide
+### 选型简明指南
 
-**Prefer express.js when** - having an experienced architect onboard _and_ in a need to control the fine-grained pieces of the puzzle. In this circumstances, Koa is also a solid option with a more modern API than express but a much smaller eco-system
+**以下情况优先选择 express.js：** 团队中有经验丰富的架构师坐镇，*并且*需要精细控制架构中的各个细节拼图。在这种场景下，Koa 也是一个不错的选择，它拥有比 express 更现代的 API，但生态规模要小得多。
 
-**Prefer Fastify when -** The app consists of reasonably-sized components/Microservices (i.e., not a huge monolith); for teams who have solid JavaScript & Node.js knowledge; when sticking to Node.js narratives and spirit is desirable
+**以下情况优先选择 Fastify：** 应用由规模适中的组件/微服务构成（即非庞大的单体应用）；团队具备扎实的 JavaScript 与 Node.js 功底；希望遵循 Node.js 原生的开发理念与风格。
 
-**Prefer Nest.js when** - It's desirable to design and code in OOP style; when the team is highly experienced with Java/Spring/Angular or similar; for large size app that can't be broken down (i.e. monolith) to autonomous component; for a team that lacks fundamental JavaScript/Node.js skills (not exclusively, this yet another consideration); when the decision-making overhead should be minimized; when the time to the first delivery is a critical factor
+**以下情况优先选择 Nest.js：** 团队希望以面向对象（OOP）风格进行设计与编码；团队对 Java/Spring/Angular 或类似框架非常有经验；大型应用无法拆分为独立自治的组件（即单体应用）；团队缺乏扎实的 JavaScript/Node.js 基础（虽非唯一原因，但也是重要考量之一）；希望尽量减少技术决策开销；首次交付时间（time to first delivery）是关键考量因素。

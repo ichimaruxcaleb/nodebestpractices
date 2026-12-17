@@ -8,108 +8,107 @@
 
 <!--- ![Node.js Best Practices](../../assets/images/banner-1.png) -->
 
-# Welcome to Node.js Best Practices
+# 欢迎来到 Node.js 最佳实践
 
-Welcome to the biggest compilation of Node.js best practices, based on our check it's also the largest collection on any programming language (more than 53 items). The content below was gathered from all top ranked books and posts and is updated constantly - if you read here you can rest assure that no significant tip slipped away. Feel at home - we love to discuss via PRs, issues or Gitter.
+欢迎来到最全面的 Node.js 最佳实践合集，据我们了解，它也是所有编程语言中规模最大的最佳实践集合（超过 53 项内容）。以下内容汇集自所有高评价的书籍和文章，并持续更新——阅读本文档，你可以放心不会遗漏任何重要技巧。请随时参与其中，我们非常欢迎通过 PR、Issue 或 Gitter 进行讨论。
 
-## Table of Contents
-* [Project Setup Practices (18)](#project-setup-practices)
-* [Code Style Practices (11) ](#code-style-practices)
-* [Error Handling Practices (14) ](#error-handling-practices)
-* [Going To Production Practices (21) ](#going-to-production-practices)
-* [Testing Practices (9) ](#deployment-practices)
-* [Security Practices (8) ](#security-practices)
-
-<br/><br/>
-# `Project Setup Practices`
-
-## ![](../../assets/images/checkbox-sm.png) 1. Structure your solution by feature ('microservices')
-
-**TL&DR:** The worst large applications pitfal is a huge code base where hundreds of dependencies slow down developers as try to incorporate new features. Partitioning into small units ensures that each unit is kept simple and very easy to maintain. This strategy pushes the complexity to the higher level - designing the cross-component interactions. 
-
-**Otherwise:** Developing a new feature with a change to few objects demands to evaluate how this changes might affect dozends of dependants and ach deployment becomes a fear.
-
-🔗 [**Read More: Structure by feature*](../errorhandling/asyncerrorhandling.md)
+## 目录
+* [项目设置实践 (18)](#项目设置实践)
+* [代码风格实践 (11) ](#代码风格实践)
+* [错误处理实践 (14) ](#错误处理实践)
+* [上线生产实践 (21) ](#上线生产实践)
+* [测试实践 (9) ](#部署实践)
+* [安全实践 (8) ](#安全实践)
 
 <br/><br/>
+# `项目设置实践`
 
-## ![](../../assets/images/checkbox-sm.png) 2. Layer your app, keep Express within its boundaries
+## ![](../../assets/images/checkbox-sm.png) 1. 按功能划分解决方案结构（“微服务”）
 
-**TL&DR:** It's very common to see Express API passes the express objects (req, res) to business logic and data layers, sometimes even to every function - this makes your application depedant on and accessible by Express only. What if your code should be reached by testing console or CRON job? instead create your own context object with cross-cutting-concern properties like the user roles and inject into other layers, or use 'thread-level variables' libraries like continuation local storage
+**TL&DR：** 大型应用最糟糕的陷阱在于庞大的代码库中存在数百个依赖关系，拖慢开发者引入新功能的速度。将系统拆分为小单元可以确保每个单元保持简单且极易维护。这种策略将复杂度提升到了更高层级——即设计跨组件的交互方式。
 
-**Otherwise:** Application can be accesses by Express only and require to create complex testing mocks
+**否则：** 仅修改少数几个对象来开发新功能时，就需要评估这些变更可能会如何影响几十个依赖方，每次部署都会让人提心吊胆。
 
-🔗 [**Read More: Structure by feature*](../errorhandling/asyncerrorhandling.md)
+🔗 [**了解更多：按功能划分结构*](../errorhandling/asyncerrorhandling.md)
 
 <br/><br/>
 
-## ![](../../assets/images/checkbox-sm.png) 3. Configure ESLint with node-specific plugins
+## ![](../../assets/images/checkbox-sm.png) 2. 对应用进行分层，将 Express 限制在其边界之内
 
-**TL&DR:** Monitoring is a game of finding out issues before our customers do – obviously this should be assigned unprecedented importance. The market is overwhelmed with offers thus consider starting with defining the basic metrics you must follow (my sug
+**TL&DR：** 常见的问题是 Express API 将 Express 对象（`req`、`res`）传递给业务逻辑层和数据层，有时甚至传递给每一个函数——这会导致应用依赖 Express 且只能通过 Express 访问。如果你的代码需要通过测试控制台或 CRON 定时任务来调用该怎么办？相反，你应该创建自己的上下文对象，将用户角色等横切关注点属性注入到其他层中，或者使用如 continuation-local-storage 这类“线程级变量”库。
 
-**Otherwise:** You end-up with a blackbox that is hard to reason about, then you start re-writing all logging statements to add additional information
+**否则：** 应用只能通过 Express 访问，并且需要编写复杂的测试 Mock。
 
-🔗 [**Read More: Structure by feature*](../errorhandling/asyncerrorhandling.md)
+🔗 [**了解更多：按功能划分结构*](../errorhandling/asyncerrorhandling.md)
+
+<br/><br/>
+
+## ![](../../assets/images/checkbox-sm.png) 3. 使用 Node 专用插件配置 ESLint
+
+**TL&DR：** 监控是在客户发现问题之前先一步发现问题的博弈——显然应当对此给予前所未有的重视。市场上的方案琳琅满目，因此不妨先从定义必须跟踪的基础指标开始（我建
+
+**否则：** 最终你会得到一个难以推理的黑盒，然后不得不开始重写所有日志语句来补充额外信息。
+
+🔗 [**了解更多：按功能划分结构*](../errorhandling/asyncerrorhandling.md)
 
 
 
 <br/><br/>
 
-## Additional 15 bullets will appear here
+## 其余 15 条内容将在此处展示
 
 <br/><br/><br/>
-# `Code Style Practices`
+# `代码风格实践`
 
-## ![](../../assets/images/checkbox-sm.png) 1. Use async-await
+## ![](../../assets/images/checkbox-sm.png) 1. 使用 async-await
 
-**TL&DR:** Monitoring is a game of finding out issues before our customers do – obviously this should be assigned unprecedented importance. The market is overwhelmed with offers thus consider starting with defining the basic metrics you must follow (my sug
+**TL&DR：** 监控是在客户发现问题之前先一步发现问题的博弈——显然应当对此给予前所未有的重视。市场上的方案琳琅满目，因此不妨先从定义必须跟踪的基础指标开始（我建
 
-**Otherwise:** You end-up with a blackbox that is hard to reason about, then you start re-writing all logging statements to add additional information
+**否则：** 最终你会得到一个难以推理的黑盒，然后不得不开始重写所有日志语句来补充额外信息。
 
-🔗 [**Read More: Structure by feature*](../errorhandling/asyncerrorhandling.md)
-
-<br/><br/>
-
-## ![](../../assets/images/checkbox-sm.png) 2. Break into small classes or objects
-
-**TL&DR:** Monitoring is a game of finding out issues before our customers do – obviously this should be assigned unprecedented importance. The market is overwhelmed with offers thus consider starting with defining the basic metrics you must follow (my sug
-
-**Otherwise:** You end-up with a blackbox that is hard to reason about, then you start re-writing all logging statements to add additional information
-
-🔗 [**Read More: Structure by feature*](../errorhandling/asyncerrorhandling.md)
-
-<br/><br/><br/>
-# `Error Handling Practices`
-<p align="right"><a href="#table-of-contents">⬆ Return to top</a></p>
-
-## <img src="../../assets/images/checkbox-sm.png"/> Use async-await for async error handling
-
-**TL;DR:** Handling async errors in callback style is probably the fastest way to hell (a.k.a the pyramid of doom). The best gift you can give to your code is using instead a reputable promise library or async-await which provides much compact and familiar code syntax like try-catch
-
-**Otherwise:** Node.js callback style, function(err, response), is a promising way to un-maintainable code due to the mix of error handling with casual code, excessive nesting and awkward coding patterns
-
-🔗 [**Use async-await for async error handling**](../errorhandling/asyncerrorhandling.md)
+🔗 [**了解更多：按功能划分结构*](../errorhandling/asyncerrorhandling.md)
 
 <br/><br/>
 
-## <img src="../../assets/images/checkbox-sm.png"/> Use async-await for async error handling
+## ![](../../assets/images/checkbox-sm.png) 2. 拆分为小型的类或对象
 
-**TL;DR:** Handling async errors in callback style is probably the fastest way to hell (a.k.a the pyramid of doom). The best gift you can give to your code is using instead a reputable promise library or async-await which provides much compact and familiar code syntax like try-catch
+**TL&DR：** 监控是在客户发现问题之前先一步发现问题的博弈——显然应当对此给予前所未有的重视。市场上的方案琳琅满目，因此不妨先从定义必须跟踪的基础指标开始（我建
 
-**Otherwise:** Node.js callback style, function(err, response), is a promising way to un-maintainable code due to the mix of error handling with casual code, excessive nesting and awkward coding patterns
+**否则：** 最终你会得到一个难以推理的黑盒，然后不得不开始重写所有日志语句来补充额外信息。
 
-🔗 [**Use async-await for async error handling**](../errorhandling/asyncerrorhandling.md)
-
-
+🔗 [**了解更多：按功能划分结构*](../errorhandling/asyncerrorhandling.md)
 
 <br/><br/><br/>
-# `Going To Production Practices`
+# `错误处理实践`
+<p align="right"><a href="#目录">⬆ 返回顶部</a></p>
+
+## <img src="../../assets/images/checkbox-sm.png"/> 使用 async-await 处理异步错误
+
+**TL;DR：** 用回调风格处理异步错误可能是通往地狱的最快途径（即所谓的“回调地狱” / pyramid of doom）。你能送给代码最好的礼物，就是改用成熟的 Promise 库或 `async-await`，它们能提供像 `try-catch` 一样紧凑且熟悉的语法。
+
+**否则：** Node.js 的回调风格 `function(err, response)` 很容易写出难以维护的代码，因为它将错误处理与常规业务逻辑混杂在一起，导致过度嵌套和别扭的编码模式。
+
+🔗 [**使用 async-await 处理异步错误**](../errorhandling/asyncerrorhandling.md)
+
+<br/><br/>
+
+## <img src="../../assets/images/checkbox-sm.png"/> 使用 async-await 处理异步错误
+
+**TL;DR：** 用回调风格处理异步错误可能是通往地狱的最快途径（即所谓的“回调地狱” / pyramid of doom）。你能送给代码最好的礼物，就是改用成熟的 Promise 库或 `async-await`，它们能提供像 `try-catch` 一样紧凑且熟悉的语法。
+
+**否则：** Node.js 的回调风格 `function(err, response)` 很容易写出难以维护的代码，因为它将错误处理与常规业务逻辑混杂在一起，导致过度嵌套和别扭的编码模式。
+
+🔗 [**使用 async-await 处理异步错误**](../errorhandling/asyncerrorhandling.md)
+
 
 
 <br/><br/><br/>
-# `Deployment Practices`
+# `上线生产实践`
 
 
 <br/><br/><br/>
-# `Security Practices`
+# `部署实践`
 
+
+<br/><br/><br/>
+# `安全实践`

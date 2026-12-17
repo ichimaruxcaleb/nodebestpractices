@@ -1,30 +1,44 @@
-# 支持黑名单的JWTs
+# 支持 JWT 黑名单机制
 
-### 一段解释
+### 一段话解释
 
-按照设计, JWTs(JSON Web Tokens)是完全无状态的, 因此, 一旦有效令牌由颁发者签署, 应用程序就可以验证该令牌是否真实。这导致了安全的问题, 这里，泄漏的令牌仍可使用且无法撤销, 因为只要问题令牌提供的签名与应用程序所期望的相匹配, 签名就仍然有效。
-因此, 在使用JWT身份验证时, 应用程序应管理过期或已吊销令牌的黑名单, 以便在需要吊销令牌的情况下保留用户的安全性。
+从设计上讲，JWT（JSON Web Token）是完全无状态的，因此一旦签发方签署了有效令牌，应用就可以将其验证为真实有效。这会带来一个安全隐患：如果令牌泄露，只要签发方提供的签名与应用的预期一致，该签名就会持续有效，导致泄露的令牌仍可被使用且无法吊销。
+因此，在使用 JWT 进行身份验证时，应用应当维护一份已过期或已吊销令牌的黑名单，以便在需要吊销令牌时保障用户安全。
 
 ### `express-jwt-blacklist` 示例
 
-在Node.js项目中，使用`express-jwt`，并运行`express-jwt-blacklist`的例子
+下面是在使用 `express-jwt` 的 Node.js 项目中集成 `express-jwt-blacklist` 的示例。请注意，切勿使用 `express-jwt-blacklist` 的默认存储设置（内存缓存），而应使用 Redis 等外部存储，以便在多个 Node.js 进程之间同步吊销令牌。
 
 ```javascript
 const jwt = require('express-jwt');
 const blacklist = require('express-jwt-blacklist');
- 
+
+blacklist.configure({
+  tokenId: 'jti',
+  strict: true,
+  store: {
+    type: 'memcached',
+    host: '127.0.0.1',
+    port: 11211,
+    keyPrefix: 'mywebapp:',
+    options: {
+      timeout: 1000
+    }
+  }
+});
+
 app.use(jwt({
   secret: 'my-secret',
   isRevoked: blacklist.isRevoked
 }));
- 
-app.get('/logout', function (req, res) {
+
+app.get('/logout', (req, res) => {
   blacklist.revoke(req.user)
   res.sendStatus(200);
 });
 ```
 
-### 其他博客作者说什么
+### 其他博主的观点
 
-摘自博客[Marc Busqué](http://waiting-for-dev.github.io/blog/2017/01/25/jwt_secure_usage/):
-> ...在JWT之上添加一个吊销层(revocation layer), 即使它意味着失去其无状态性质。
+摘自 [Marc Busqué](http://waiting-for-dev.github.io/blog/2017/01/25/jwt_secure_usage/) 的博客：
+> ……在 JWT 之上增加一层吊销机制，即便这意味着会失去其无状态特性。

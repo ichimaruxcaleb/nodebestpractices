@@ -1,16 +1,52 @@
-# 使用Swagger对API错误文档化
+# 使用 OpenAPI 规范（原名 Swagger）或 GraphQL 为 API 错误编写文档
 
+### 一段话简述
 
-### 一段解释
+REST API 使用 HTTP 状态码来返回结果，因此 API 的使用者不仅必须了解 API 的数据结构（Schema），还绝对有必要了解可能出现的错误——这样调用方才能捕获错误并得体地处理它。例如，你的 API 文档可以提前说明：当客户名称已存在时（假设该 API 用于注册新用户），接口会返回 HTTP 状态码 409，这样调用方就能针对该场景呈现最佳的用户体验。OpenAPI（曾用名 Swagger）是一项用于定义 API 文档 Schema 的标准，并提供了丰富的工具生态，让你可以轻松地在线生成文档，请参见下方截图。
 
-REST API使用HTTP代码返回结果, API用户不仅绝对需要了解API schema, 而且还要注意潜在错误 – 调用方可能会捕获错误并巧妙地处理它。例如, 您的api文档可能提前指出, 当客户名称已经存在时, HTTP状态409将返回 (假设api注册新用户), 因此调用方可以相应地呈现给定情况下的最佳UX。Swagger是一个标准, 它定义了 API 文档的schema, 提供了一个生态系统的工具, 允许在线轻松创建文档, 请参阅下面的打印屏幕。
+如果你已经在 API 端点中采用了 GraphQL，那么你的 Schema 本身就已经对错误的格式（[详见规范](https://facebook.github.io/graphql/June2018/#sec-Errors)）以及客户端工具应如何处理错误提供了严格的保证。此外，你还可以补充基于注释的文档说明。
 
-### 博客引用: "您必须告诉您的调用者什么错误可能发生"
- 摘自博客 Joyent, 对于关键字 “Node.JS logging” ， 排名第一
- 
- > 我们已经讨论了如何处理错误, 但是在编写新函数时, 如何将错误传递给调用您的函数的代码？
-...如果你不知道会发生什么错误或者不知道他们的意思, 那么你的程序就不可能是正确的, 除非是偶然的。所以, 如果你正在写一个新的函数, 你必须告诉你的调用者什么错误可以发生, 它们的意思是什么…
+### GraphQL 错误示例
 
- 
- ### 有用的工具: Swagger 在线文档创建工具
-![alt text](../../assets/images/swaggerDoc.png "API error handling")
+> 本示例使用星球大战 API（[SWAPI](https://graphql.org/swapi-graphql)）。
+
+```graphql
+# 因为 id 无效而应当失败
+{
+  film(id: "1ZmlsbXM6MQ==") {
+    title
+  }
+}
+```
+
+```json
+{
+  "errors": [
+    {
+      "message": "No entry in local cache for https://swapi.co/api/films/.../",
+      "locations": [
+        {
+          "line": 2,
+          "column": 3
+        }
+      ],
+      "path": [
+        "film"
+      ]
+    }
+  ],
+  "data": {
+    "film": null
+  }
+}
+```
+
+### 博客引用：“你必须告诉调用方可能会发生哪些错误”
+
+摘自 Joyent 博客，在关键词“Node.js logging”搜索排名第 1
+
+ > 我们已经讨论过如何处理错误，但当你在编写一个新函数时，如何把错误传递给调用该函数的代码呢？…如果你不知道可能会发生什么错误，或者不知道它们代表什么含义，那么你的程序只能凭运气正确运行。因此，如果你在编写一个新函数，就必须告诉调用方可能会发生哪些错误以及这些错误分别意味着什么…
+
+### 实用工具：Swagger 在线文档生成器
+
+![Swagger API Scheme](../../assets/images/swaggerDoc.png "API error handling")

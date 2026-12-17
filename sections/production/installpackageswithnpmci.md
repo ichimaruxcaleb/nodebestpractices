@@ -1,30 +1,31 @@
-# Install packages with npm ci in production
+# 在生产环境中使用 npm ci 安装依赖包
 
 <br/><br/>
 
-### One Paragraph Explainer
+### 一段话总结
 
-You locked your dependencies following [**Lock dependencies**](./lockdependencies.md) but you now need to make sure those exact package versions are used in production.
+当你按照[**锁定依赖版本**](./lockdependencies.md)锁定了依赖后，还需要确保生产环境中使用的正是这些完全一致的依赖包版本。
 
-Using `npm ci` to install packages will do exactly that and more.
-* It will fail if your `package.json` and your `package-lock.json` do not match (they should) or if you don't have a lock file
-* If a `node_modules` folder is present it will automatically remove it before installing
-* It is faster! Nearly twice as fast according to [the release blog post](https://blog.npmjs.org/post/171556855892/introducing-npm-ci-for-faster-more-reliable)
+使用 `npm ci` 安装依赖包不仅能做到这一点，还提供了更多保障：
+* 如果 `package.json` 与 `package-lock.json` 不一致（正常情况下应当一致），或者缺少 lock 文件，命令会直接报错失败
+* 如果当前已存在 `node_modules` 目录，它会在安装前自动将其删除
+* 速度更快！根据[官方发布博客](https://blog.npmjs.org/post/171556855892/introducing-npm-ci-for-faster-more-reliable)，安装速度接近原来的两倍
 
-### When can this be useful?
-You are guaranteed that you CI environment or QA will test your software with exactly the same package version that the one you will later send to production.
-Also, if for some reason someone manually changes package.json, not through a cli command but rather by directly editing package.json, a gap between package.json & package-lock.json is created and an error will be thrown.
+### 适用场景
 
-### What npm says
+使用 `npm ci` 可以确保 CI 环境或 QA 测试环境所使用的依赖包版本与后续部署到生产环境的版本完全一致。
+此外，如果有人出于某种原因没有通过 CLI 命令，而是直接手动编辑修改了 `package.json`，导致 `package.json` 与 `package-lock.json` 之间出现差异，命令也会直接抛出错误。
 
-From [npm ci documentation](https://docs.npmjs.com/cli/ci.html)
-> This command is similar to npm-install, except it’s meant to be used in automated environments such as test platforms, continuous integration, and deployment – or any situation where you want to make sure you’re doing a clean install of your dependencies.
+### npm 官方说明
 
-[Blog post announcing the release of `ci` command](https://blog.npmjs.org/post/171556855892/introducing-npm-ci-for-faster-more-reliable)
->  The command offers massive improvements to both the performance and reliability of builds for continuous integration / continuous deployment processes, providing a consistent and fast experience for developers using CI/CD in their workflow.
+摘自 [npm ci 官方文档](https://docs.npmjs.com/cli/ci.html)：
+> 该命令与 `npm-install` 类似，但它专为自动化环境（如测试平台、持续集成和自动化部署）而设计，也适用于任何需要确保以全新、干净的状态安装依赖的场景。
 
-[npmjs: dependencies and devDepencies](https://docs.npmjs.com/specifying-dependencies-and-devdependencies-in-a-package-json-file)
->    "dependencies": Packages required by your application in production.
->    "devDependencies": Packages that are only needed for local development and testing.
+[宣布发布 `ci` 命令的官方博客](https://blog.npmjs.org/post/171556855892/introducing-npm-ci-for-faster-more-reliable)：
+> 该命令大幅提升了持续集成/持续部署（CI/CD）流程中构建的性能与可靠性，为在工作流中使用 CI/CD 的开发者带来了稳定且快速的体验。
+
+[npmjs: dependencies 与 devDependencies](https://docs.npmjs.com/specifying-dependencies-and-devdependencies-in-a-package-json-file)：
+>    "dependencies"：应用在生产环境中运行所需的依赖包。
+>    "devDependencies"：仅在本地开发和测试阶段所需的依赖包。
 
 <br/><br/>

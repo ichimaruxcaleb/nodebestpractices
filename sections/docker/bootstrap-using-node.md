@@ -1,10 +1,10 @@
-# 使用node命令而不是npm启动容器
+# 使用 node 命令而非 npm 启动容器
 
-## 一段解释
+## 一段话说明
 
-我们经常看到开发者使用`CMD 'npm start'`启动app的代码示例。这是一个不好的做法。因为`npm`不会向您的app转发信号（signals），这将阻止应用优雅关闭（graceful shutdown），（见[/sections/docker/graceful-shutdown.md]）。如果您使用了子进程（child-processes），在意外关闭时则无法正确清理它们，将僵尸进程留在主机上。同时，`npm start`也导致无意义的增加一个额外进程。使用`CMD ['node','server.js']`启动您的应用吧。假如您的应用使用了子进程（child-processes），也可以使用`TINI`作为入口（entrypoint）。
+我们经常在代码示例中看到人们使用 `CMD 'npm start'` 来启动应用，这其实是一个糟糕的实践。`npm` 可执行程序不会向你的应用转发系统信号，从而导致无法实现优雅停机（参见[优雅停机](/sections/docker/graceful-shutdown.md)）。如果你使用了子进程，当应用意外终止时这些子进程将无法被正确清理，进而在宿主机上留下僵尸进程。此外，`npm start` 还会平白无故多出一个额外进程，没有任何收益。正确的启动方式是使用 `CMD ['node','server.js']`。如果你的应用会派生子进程，还应将 `TINI` 用作容器的 entrypoint。
 
-### 代码示例 - 启动Node
+### 代码示例 - 使用 Node 启动
 
 ```dockerfile
 FROM node:12-slim AS build
@@ -17,12 +17,12 @@ CMD ["node", "server.js"]
 ```
 
 
-### 代码示例 - 使用Tiny作为入口（ENTRYPOINT）
+### 代码示例 - 使用 Tini 作为 entrypoint
 
 ```dockerfile
 FROM node:12-slim AS build
 
-# 使用子进程（child-processes）的情况下，添加Tini
+# 如果使用子进程，请添加 Tini
 ENV TINI_VERSION v0.19.0
 ADD https://github.com/krallin/tini/releases/download/${TINI_VERSION}/tini /tini
 RUN chmod +x /tini
@@ -38,19 +38,19 @@ CMD ["node", "server.js"]
 
 ### 反模式
 
-使用npm start
+使用 npm start
 ```dockerfile
 FROM node:12-slim AS build
 
 WORKDIR /usr/src/app
 COPY package.json package-lock.json ./
-RUN npm ci --production && npm clean cache --force
+RUN npm ci --production && npm cache clean --force
 
-# 不要这么做!
+# 不要这样做！
 CMD "npm start"
 ```
 
-在同一字符串命令里面使用node，将启动一个bash/ash脚本进程去执行您的命令。它和使用`npm`的效果类似。
+以单个字符串形式调用 node 会启动一个 bash/ash shell 进程来执行命令，这几乎与使用 `npm` 没有区别
 
 ```dockerfile
 FROM node:12-slim AS build
@@ -59,11 +59,11 @@ WORKDIR /usr/src/app
 COPY package.json package-lock.json ./
 RUN npm ci --production && npm clean cache --force
 
-# 不要这么做，它将启动bash
+# 不要这样做，这会启动 bash
 CMD "node server.js"
 ```
 
-使用npm启动，这里是进程树：
+使用 npm 启动时的进程树如下所示：
 ```console
 $ ps falx
   UID   PID  PPID   COMMAND
@@ -71,9 +71,9 @@ $ ps falx
     0    16     1   sh -c node server.js
     0    17    16    \_ node server.js
 ```
-额外的两个进程没有任何好处。
+多出来的这两个进程没有任何好处。
 
-来源:
+参考来源：
 
 
 https://maximorlov.com/process-signals-inside-docker-containers/

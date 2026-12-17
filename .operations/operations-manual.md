@@ -1,90 +1,89 @@
-# Operations Manual - Organizing and Maximizing Our Work
-Building knowledge and a community by efficiently handling issues
+# 运营手册 — 组织并最大化我们的协作效率
+通过高效处理 Issue，持续沉淀知识并构建社区
 
-## Handling issues and PRs
-
-<br/>
-In a nutshell, every issue and PR should get tagged by one of our core team and routed to the person who specializes in the related topic. This person then, will warmly welcome the contributor and then kick off the discussion (hopefully within 48 hours). The goal of each issue/PR is to learn new thing that might improve our repo and try to include the contributor in our army.
-
-There is no specific person on call who assigns inquiries rather we count on our core team to visit almost everyday and assign issues/PR - this way, the workflow is not depend upon any specific person rather on our entire team.
-
-Any new content should conform to our [writing guidelines](./writing-guidelines.md)
-
-## Monthly maintenance
+## 处理 Issue 与 PR
 
 <br/>
-Each month, a maintainer on call will open an issue for a maintenance work checklist and write down all the actions to perform by the end of the month (e.g. assign flower to a contributor). At the end of the month, that maintainer will perform the tasks on the checklist.
+简而言之，每一条 Issue 和 PR 都应由核心团队成员打上标签，并分派给擅长对应主题的负责人。随后，该负责人会热情欢迎贡献者并开启讨论（争取在 48 小时内响应）。每个 Issue/PR 的目标都是从中汲取能改进本仓库的新思路，并尽可能让贡献者加入我们的协作行列。
+
+我们不设固定的值班人员来统一分派任务，而是依靠核心团队成员几乎每天主动查看并认领分派 Issue/PR——这样整个工作流不会依赖于某一个人，而是由整个团队共同驱动。
+
+任何新增内容都应符合我们的[写作指南](./writing-guidelines.md)。
+
+## 月度维护
+
+<br/>
+每个月，轮值维护者都会新建一个包含维护工作清单的 Issue，列出月底前需要完成的所有事项（例如向贡献者授予小花标志）。到月底时，由该维护者逐项完成清单中的任务。
 
  ---
- 
-**Maintainer on call**: @someone
 
-**Updates**
+**本月轮值维护者**：@someone
 
-- [x] Update top badges with best practices item count, last update date and Node.js version
-- [ ] Ensure all translations are aligned with the English version
-- [x] Update 'thank you' stars & flowers
-- [x] Notify and thanks the contributors of the month
+**更新清单**
 
-**Flowers**
+- [x] 更新顶部徽章中的最佳实践条目数量、最近更新日期以及 Node.js 版本
+- [ ] 确保所有语言译文与英文版本保持同步
+- [x] 更新“致谢”星星与小花标志
+- [x] 通知并感谢本月贡献者
+
+**小花标志（Flowers）**
 - @someone2
 - @someone1
 
-**Stars**
+**星星标志（Stars）**
 - @someone1
 
-**Core Team**
+**核心团队（Core Team）**
 - @someone1
 
 --
 
-| Month   | Maintainer on call |
-|---------|--------------------|
-| 10/2019 | Yoni               |
-| 12/2019 | Bruno              |
-| 02/2020 | Kyle               |
-| 04/2020 | Yoni               |
-| 06/2020 | Bruno              |
-| 08/2020 | Kyle               |
-| 10/2020 | Yoni               |
-| 12/2020 | Bruno              |
+| 月份    | 轮值维护者 |
+|---------|------------|
+| 10/2019 | Yoni       |
+| 12/2019 | Bruno      |
+| 02/2020 | Kyle       |
+| 04/2020 | Yoni       |
+| 06/2020 | Bruno      |
+| 08/2020 | Kyle       |
+| 10/2020 | Yoni       |
+| 12/2020 | Bruno      |
 
 <br/>
 
-## Routing by areas of expertise
+## 按专业领域分派
 
-| Topic                    | Examples                                            | Assignee                           |
-|--------------------------|-----------------------------------------------------|------------------------------------|
-| Code standards and fixes | Code typos, code standards, examples refinements    | Bruno                              |
-| Translations             | Adding new language, merging language PRs           | Monthly rotation  October - Yoni   |
-| General Writing quality  | Typos, text clarify                                 | Bruno                              |
-| Javascript runtime       | JS runtime, syntax correctness                      | Sagir                              |
-| Devops                   | Monitoring, hardening a production site, deployment | Kyle                               |
-| Architetecture           | Project structure, microservices                    | Yoni                               |
-| Testing                  | CI, linting, testing                                | Yoni                               |
-| Performance              | Efficient code, inspecting processes on fire        | Sagir                              |
-| Security                 | Security packages, secured code                     | Kyle                               |
-| General inquires         | Ideas, requests to contribute, etc                  | Monthly rotation   October - Bruno |
-| Error handling           | ...                                                 | Yoni                               |
+| 主题             | 示例                                     | 负责人                     |
+|------------------|------------------------------------------|----------------------------|
+| 代码规范与修复   | 代码拼写错误、代码规范、示例优化         | Bruno                      |
+| 多语言翻译       | 新增语言版本、合并翻译 PR                | 按月轮值 10 月 - Yoni      |
+| 整体写作质量     | 拼写纠错、文本清晰度优化                 | Bruno                      |
+| JavaScript 运行时 | JS 运行时机制、语法正确性                | Sagir                      |
+| DevOps           | 监控、生产环境加固、部署                 | Kyle                       |
+| 架构设计         | 项目结构、微服务                         | Yoni                       |
+| 测试             | CI、Lint 校验、测试                      | Yoni                       |
+| 性能优化         | 高效代码、线上异常进程排查               | Sagir                      |
+| 安全             | 安全相关依赖包、安全编码                 | Kyle                       |
+| 常规咨询         | 新想法、贡献意向申请等                   | 按月轮值 10 月 - Bruno     |
+| 错误处理         | ...                                      | Yoni                       |
 
-## Routing of languages under translation
+## 翻译中语言的分派列表
 
-| Language             | Assignee |
-|----------------------|----------|
-| Brazilian Portuguese | Bruno    |
-| Portuguese           | Kyke     |
-| Hebrew               | Yoni     |
-| German               | Bruno    |
-| Italian              | Kyle     |
-| Turkish              | Bruno    |
-| French               | Yoni     |
-| Russian              | Yoni     |
-| Korean               | Yoni     |
-| Spanish              | Kevyn    |
-| Chinese              | Yoni     |
-| Korean               | Kyle     |
-| Egyptian             | Yoni     |
-| Ukrainian            | Bruno    |
-| Polish               | Kevyn    |
-| Thai                 | Kevyn    |
-
+| 语言           | 负责人 |
+|----------------|--------|
+| 巴西葡萄牙语   | Bruno  |
+| 葡萄牙语       | Kyke   |
+| 希伯来语       | Yoni   |
+| 德语           | Bruno  |
+| 意大利语       | Kyle   |
+| 土耳其语       | Bruno  |
+| 法语           | Yoni   |
+| 俄语           | Yoni   |
+| 韩语           | Yoni   |
+| 西班牙语       | Kevyn  |
+| 中文           | Yoni   |
+| 韩语           | Kyle   |
+| 埃及语         | Yoni   |
+| 乌克兰语       | Bruno  |
+| 波兰语         | Kevyn  |
+| 泰语           | Kevyn  |

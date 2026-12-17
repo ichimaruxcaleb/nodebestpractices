@@ -1,27 +1,27 @@
-# Understand image tags vs digests and use the `:latest` tag with caution
+# 理解镜像 tag 与 digest 的区别，并谨慎使用 `:latest` 标签
 
-### One Paragraph Explainer
+### 一段话解析
 
-If this is a production situation and security and stability are important then just "convenience" is likely not the best deciding factor. In addition the `:latest` tag is Docker's default tag. This means that a developer who forgets to add an explicit tag will accidentally push a new version of an image as `latest`, which might end in very unintended results if the `latest` tag is being relied upon as the latest production image.
+在生产环境中，安全性和稳定性至关重要，此时仅仅追求“便利”通常不是最佳的决策依据。此外，`:latest` 是 Docker 的默认标签。这意味着如果开发者忘记显式指定标签，就会意外地将新版本的镜像推送为 `latest`；而如果系统正好依赖 `latest` 标签作为最新的生产镜像，这可能会导致完全意想不到的严重后果。
 
-### Code example:
+### 代码示例：
 
 ```bash
 $ docker build -t company/image_name:0.1 .
-# :latest image is not updated
+# :latest 镜像未更新
 $ docker build -t company/image_name
-# :latest image is updated
+# :latest 镜像已更新
 $ docker build -t company/image_name:0.2 .
-# :latest image is not updated
+# :latest 镜像未更新
 $ docker build -t company/image_name:latest .
-# :latest image is updated
+# :latest 镜像已更新
 ```
 
-### What Other Bloggers Say
-From the blog by [Vladislav Supalov](https://vsupalov.com/docker-latest-tag/):
-> Some people expect that :latest always points to the most-recently-pushed version of an image. That’s not true.
+### 其他博主的观点
+摘自 [Vladislav Supalov](https://vsupalov.com/docker-latest-tag/) 的博客：
+> 有些人以为 `:latest` 总是指向最近推送的镜像版本。事实并非如此。
 
-From the [Docker success center](https://success.docker.com/article/images-tagging-vs-digests)
+摘自 [Docker 成功中心](https://success.docker.com/article/images-tagging-vs-digests)
 > 
 
 <br/>

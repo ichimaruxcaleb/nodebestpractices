@@ -1,30 +1,30 @@
-# Modify the default session middleware settings
+# 修改会话中间件的默认配置
 
 <br/><br/>
 
 
-### One Paragraph Explainer
+### 一段话解释
 
-Many popular session middlewares do not apply best practice/secure cookie settings out of the box. Tweaking these settings from the defaults offers greater protection for both the user and the application, by reducing the threat of attacks such as session hijacking and session identification.
+许多流行的会话中间件在开箱即用时，并未启用符合最佳实践的安全 Cookie 设置。对这些默认配置进行调整，可以减少诸如会话劫持（session hijacking）和会话识别（session identification）等攻击威胁，从而为用户和应用提供更强的保护。
 
-The most common setting left to default is the session `name` - in `express-session` this is `connect.sid`. An attacker can use this information to identify the underlying framework of the web application as well as module specific vulnerabilities. Changing this value to something other than the default will make it harder to determine what session mechanism is being used.
+最常被保留为默认值的设置是会话名称 `name` —— 在 `express-session` 中默认为 `connect.sid`。攻击者可以利用这一信息识别 Web 应用底层所使用的框架以及特定模块的已知漏洞。将此值修改为非默认值，可以增加攻击者判断系统所用会话机制的难度。
 
-Also in `express-session`, the option `cookie.secure` is set to false as the default value. Changing this to true will restrict transport of the cookie to https only which provides safety from man-in-the-middle type attacks
+此外，在 `express-session` 中，`cookie.secure` 选项的默认值为 `false`。将其修改为 `true` 可以限制 Cookie 仅通过 HTTPS 传输，从而有效防范中间人攻击（man-in-the-middle）。
 
 <br/><br/>
 
 
-### Code example: Setting secure cookie settings
+### 代码示例：设置安全的 Cookie 选项
 
 ```javascript
-// using the express session middleware
+// 使用 express-session 中间件
 app.use(session({  
-  secret: 'youruniquesecret', // secret string used in the signing of the session ID that is stored in the cookie
-  name: 'youruniquename', // set a unique name to remove the default connect.sid
+  secret: 'youruniquesecret', // 用于对存储在 Cookie 中的 session ID 进行签名的密钥字符串
+  name: 'youruniquename', // 设置唯一名称以替换默认的 connect.sid
   cookie: {
-    httpOnly: true, // minimize risk of XSS attacks by restricting the client from reading the cookie
-    secure: true, // only send cookie over https
-    maxAge: 60000*60*24 // set cookie expiry length in ms
+    httpOnly: true, // 禁止客户端脚本读取 Cookie，降低 XSS 攻击风险
+    secure: true, // 仅通过 HTTPS 发送 Cookie
+    maxAge: 60000*60*24 // 设置 Cookie 的过期时间（单位：毫秒）
   }
 }));
 ```
@@ -32,9 +32,9 @@ app.use(session({
 <br/><br/>
 
 
-### What Other Bloggers Say
+### 其他博主的观点
 
-From the [NodeSource blog](http://nodesource.com/blog/nine-security-tips-to-keep-express-from-getting-pwned/): 
-> ...Express has default cookie settings that aren’t highly secure. They can be manually tightened to enhance security - for both an application and its user.*
+摘自 [NodeSource 博客](http://nodesource.com/blog/nine-security-tips-to-keep-express-from-getting-pwned/)：
+> ...Express 的默认 Cookie 设置安全性并不高。可以手动收紧这些配置，从而同时提升应用和用户的安全性。*
 
 <br/><br/>

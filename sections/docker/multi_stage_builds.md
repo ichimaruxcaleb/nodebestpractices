@@ -1,12 +1,12 @@
-# Use multi-stage builds
+# 使用多阶段构建
 
-### One Paragraph Explainer
+### 一段话说明
 
-Multi-stage builds allow to separate build- and runtime-specific environment details, such as available binaries, exposed environment variables, and even the underlying operating system. Splitting up your Dockerfiles into multiple stages will help to reduce final image and container size as you'll only ship what you really need to run your application. Sometimes you'll need to include tools that are only needed during the build phase, for example development dependencies such as the TypeScript CLI. You can install it during the build stage and only use the final output in the run stage. This also means your image will shrink as some dependencies won't get copied over. You might also have to expose environment variables during build that should not be present at runtime (see [avoid build time secrets](./avoid-build-time-secrets.md)), such as API Keys and secrets used for communicating with specific services. In the final stage, you can copy in pre-built resources such as your build folder, or production-only dependencies (which you can also fetch in a subsequent step).
+多阶段构建允许将构建环境和运行环境的特定细节分离开来，例如可用的二进制文件、暴露的环境变量，甚至底层的操作系统。将 Dockerfile 拆分为多个阶段有助于减小最终镜像和容器的体积，因为你只会打包运行应用真正需要的内容。有时你需要包含仅在构建阶段才用得到的工具，比如 TypeScript CLI 等开发依赖。你可以在构建阶段安装它们，并在运行阶段仅使用最终的构建产物。这同样意味着你的镜像体积会大幅缩减，因为某些依赖不会被复制过去。你可能还需要在构建阶段暴露某些不应出现在运行时中的环境变量（参见[避免构建期密钥](./avoid-build-time-secrets.md)），例如用于与特定服务通信的 API Key 和密钥。在最终阶段，你可以只复制预先构建好的资源（如 build 目录）或仅限生产环境的依赖（你也可以在后续步骤中再拉取这些依赖）。
 
-### Example
+### 示例
 
-Let's imagine the following directory structure
+假设目录结构如下：
 
 ```
 - Dockerfile
@@ -19,21 +19,21 @@ Let's imagine the following directory structure
   - README.md
 ```
 
-Your [.dockerignore](../docker/docker-ignore.md) will already filter out files that won't be needed for building and running your application.
+你的 [.dockerignore](../docker/docker-ignore.md) 会预先过滤掉构建和运行应用时不需要的文件。
 
 
 sections/docker/docker-ignore.md
 ```
-# Don't copy in existing node_modules, we'll fetch our own
+# 不复制现有的 node_modules，我们会在构建时重新拉取
 node_modules
 
-# Docs are large, we don't need them in our Docker image
+# 文档体积较大，Docker 镜像中不需要它们
 docs
 ```
 
-#### Dockerfile with multiple stages
+#### 多阶段 Dockerfile
 
-Since Docker is often used in continuous integration environments it is recommended to use the `npm ci` command (instead of `npm install`). It is faster, stricter and reduces inconsistencies by using only the versions specified in the package-lock.json file. See [here](https://docs.npmjs.com/cli/ci.html#description) for more info. This example uses yarn as package manager for which the equivalent to `npm ci` is the `yarn install --frozen-lockfile` [command](https://classic.yarnpkg.com/en/docs/cli/install/).
+由于 Docker 常用于持续集成（CI）环境，建议使用 `npm ci` 命令（而非 `npm install`）。它速度更快、校验更严格，并且仅使用 `package-lock.json` 中指定的版本，从而减少不一致的情况。更多信息请参阅[此处](https://docs.npmjs.com/cli/ci.html#description)。本示例使用 yarn 作为包管理器，与 `npm ci` 等效的命令是 [`yarn install --frozen-lockfile`](https://classic.yarnpkg.com/en/docs/cli/install/)。
 
 ```dockerfile
 FROM node:14.4.0 AS build
@@ -47,14 +47,14 @@ FROM node:14.4.0
 USER node
 EXPOSE 8080
 
-# Copy results from previous stage
+# 从上一阶段复制构建结果
 COPY --chown=node:node --from=build /home/node/app/dist /home/node/app/package.json /home/node/app/yarn.lock ./
 RUN yarn install --frozen-lockfile --production
 
 CMD [ "node", "dist/app.js" ]
 ```
 
-#### Dockerfile with multiple stages and different base images
+#### 使用不同基础镜像的多阶段 Dockerfile
 
 ```dockerfile
 FROM node:14.4.0 AS build
@@ -63,58 +63,56 @@ COPY --chown=node:node . .
 RUN yarn install --frozen-lockfile && yarn build
 
 
-# This will use a minimal base image for the runtime
+# 运行时使用精简的基础镜像
 FROM node:14.4.0-alpine
 
 USER node
 EXPOSE 8080
 
-# Copy results from previous stage
+# 从上一阶段复制构建结果
 COPY --chown=node:node --from=build /home/node/app/dist /home/node/app/package.json /home/node/app/yarn.lock ./
 RUN yarn install --frozen-lockfile --production
 
 CMD [ "node", "dist/app.js" ]
 ```
 
-#### Full Dockerfile with multiple stages and different base images
+#### 使用不同基础镜像的完整多阶段 Dockerfile
 
-Our Dockerfile will contain two phases: One for building the application using the fully-featured Node.js Docker image,
-and a second phase for running the application, based on the minimal Alpine image. We'll only copy over the built files to our second stage,
-and then install production dependencies.
+我们的 Dockerfile 将包含两个阶段：第一阶段使用功能完整的 Node.js Docker 镜像构建应用；第二阶段基于精简的 Alpine 镜像运行应用。我们只把构建产物复制到第二阶段，然后再安装生产环境依赖。
 
 ```dockerfile
-# Start with fully-featured Node.js base image
+# 从功能完整的 Node.js 基础镜像开始
 FROM node:14.4.0 AS build
 
 USER node
 WORKDIR /home/node/app
 
-# Copy dependency information and install all dependencies
+# 复制依赖配置并安装所有依赖
 COPY --chown=node:node package.json yarn.lock ./
 
 RUN yarn install --frozen-lockfile
 
-# Copy source code (and all other relevant files)
+# 复制源代码（及其他相关文件）
 COPY --chown=node:node src ./src
 
-# Build code
+# 构建代码
 RUN yarn build
 
 
-# Run-time stage
+# 运行时阶段
 FROM node:14.4.0-alpine
 
-# Set non-root user and expose port 8080
+# 设置非 root 用户并暴露 8080 端口
 USER node
 EXPOSE 8080
 
 WORKDIR /home/node/app
 
-# Copy dependency information and install production-only dependencies
+# 复制依赖配置并仅安装生产依赖
 COPY --chown=node:node package.json yarn.lock ./
 RUN yarn install --frozen-lockfile --production
 
-# Copy results from previous stage
+# 从上一阶段复制构建结果
 COPY --chown=node:node --from=build /home/node/app/dist ./dist
 
 CMD [ "node", "dist/app.js" ]

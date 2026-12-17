@@ -1,21 +1,21 @@
-# Returning promises
+# 返回 Promise
 
 <br/>
 
-### One Paragraph Explainer
+### 一段话解释
 
-When an error occurs, whether from a synchronous or asynchronous flow, it's imperative to have a full stacktrace of the error flow. Surprisingly, if an async function returns a promise (e.g. calls other async function) without awaiting, should an error occur then the caller function won't appear in the stacktrace. This will leave the person who diagnoses the error with partial information - All the more if the error cause lies within that caller function. There is a v8 feature called "zero-cost async stacktraces" that allows stacktraces to not be cut on the most recent `await`. But due to non-trivial implementation details, it will not work if the return value of a function (sync or async) is a promise. So, to avoid holes in stacktraces when returned promises would be rejected, we must always explicitly resolve promises with `await` before returning them from functions
+无论是同步还是异步流程中发生错误，拥有完整的错误调用栈（stacktrace）都至关重要。令人意外的是，如果一个 `async` 函数直接返回了另一个 Promise（例如调用另一个 `async` 函数）而没有使用 `await`，一旦发生错误，调用方函数将不会出现在堆栈跟踪中。这会导致排查错误的人员只能看到残缺的信息——如果错误原因恰恰出在这个调用方函数里，问题就更严重了。V8 引擎有一项名为“零开销异步堆栈跟踪（zero-cost async stacktraces）”的特性，能够保证堆栈跟踪不会在最近的 `await` 处被截断。但由于实现细节非常复杂，当函数（无论是同步还是异步）的返回值本身就是一个 Promise 时，该特性将无法生效。因此，为了避免返回的 Promise 被 reject 时堆栈跟踪出现缺失，我们必须在函数返回 Promise 之前，始终显式地使用 `await` 解析它。
 
 <br/>
 
-### Code example Anti-Pattern: Calling async function without awaiting
+### 代码示例（反模式）：调用 async 函数但不使用 await
 
 <details><summary>Javascript</summary>
 <p>
 
 ```javascript
 async function throwAsync(msg) {
-  await null // need to await at least something to be truly async (see note #2)
+  await null // 需要至少 await 一个值才能真正成为异步（见注释 #2）
   throw Error(msg)
 }
 
@@ -23,11 +23,11 @@ async function returnWithoutAwait () {
   return throwAsync('missing returnWithoutAwait in the stacktrace')
 }
 
-// 👎 will NOT have returnWithoutAwait in the stacktrace
+// 👎 堆栈跟踪中不会包含 returnWithoutAwait
 returnWithoutAwait().catch(console.log)
 ```
 
-would log
+将输出日志
 
 ```
 Error: missing returnWithoutAwait in the stacktrace
@@ -36,14 +36,14 @@ Error: missing returnWithoutAwait in the stacktrace
 </p>
 </details>
 
-### Code example: Calling and awaiting as appropriate
+### 代码示例：按规范调用并 await
 
 <details><summary>Javascript</summary>
 <p>
 
 ```javascript
 async function throwAsync(msg) {
-  await null // need to await at least something to be truly async (see note #2)
+  await null // 需要至少 await 一个值才能真正成为异步（见注释 #2）
   throw Error(msg)
 }
 
@@ -51,11 +51,11 @@ async function returnWithAwait() {
   return await throwAsync('with all frames present')
 }
 
-// 👍 will have returnWithAwait in the stacktrace
+// 👍 堆栈跟踪中将会包含 returnWithAwait
 returnWithAwait().catch(console.log)
 ```
 
-would log
+将输出日志
 
 ```
 Error: with all frames present
@@ -68,14 +68,14 @@ Error: with all frames present
 
 <br/>
 
-### Code example Anti-Pattern: Returning a promise without tagging the function as async
+### 代码示例（反模式）：函数未标记为 async 却直接返回 Promise
 
 <details><summary>Javascript</summary>
 <p>
 
 ```javascript
 async function throwAsync () {
-  await null // need to await at least something to be truly async (see note #2)
+  await null // 需要至少 await 一个值才能真正成为异步（见注释 #2）
   throw Error('missing syncFn in the stacktrace')
 }
 
@@ -87,11 +87,11 @@ async function asyncFn () {
   return await syncFn()
 }
 
-// 👎 syncFn would be missing in the stacktrace because it returns a promise while being sync
+// 👎 syncFn 会从堆栈跟踪中缺失，因为它是同步函数却返回了一个 Promise
 asyncFn().catch(console.log)
 ```
 
-would log
+将输出日志
 
 ```
 Error: missing syncFn in the stacktrace
@@ -102,14 +102,14 @@ Error: missing syncFn in the stacktrace
 </p>
 </details>
 
-### Code example: Tagging the function that returns a promise as async
+### 代码示例：将返回 Promise 的函数标记为 async
 
 <details><summary>Javascript</summary>
 <p>
 
 ```javascript
 async function throwAsync () {
-  await null // need to await at least something to be truly async (see note #2)
+  await null // 需要至少 await 一个值才能真正成为异步（见注释 #2）
   throw Error('with all frames present')
 }
 
@@ -121,11 +121,11 @@ async function asyncFn () {
   return await changedFromSyncToAsyncFn()
 }
 
-// 👍 now changedFromSyncToAsyncFn would present in the stacktrace
+// 👍 现在 changedFromSyncToAsyncFn 会出现在堆栈跟踪中
 asyncFn().catch(console.log)
 ```
 
-would log
+将输出日志
 
 ```
 Error: with all frames present
@@ -139,7 +139,7 @@ Error: with all frames present
 
 <br/>
 
-### Code Example Anti-pattern #3: direct usage of async callback where sync callback is expected
+### 代码示例（反模式 #3）：在期望同步回调的位置直接使用异步回调
 
 <details><summary>Javascript</summary>
 <p>
@@ -153,11 +153,11 @@ async function getUser (id) {
 
 const userIds = [1, 2, 0, 3]
 
-// 👎 the stacktrace would include getUser function but would give no clue on where it has been called
+// 👎 堆栈跟踪中会包含 getUser 函数，但无法看出它是在哪里被调用的
 Promise.all(userIds.map(getUser)).catch(console.log)
 ```
 
-would log
+将输出日志
 
 ```
 Error: stacktrace is missing the place where getUser has been called
@@ -165,25 +165,19 @@ Error: stacktrace is missing the place where getUser has been called
     at async Promise.all (index 2)
 ```
 
-*Side-note*: it may look like `Promise.all (index 2)` can help understanding the place where `getUser` has been called,
-but due to a [completely different bug in v8](https://bugs.chromium.org/p/v8/issues/detail?id=9023), `(index 2)` is
-a line from internals of v8
+*附注*：表面上看，`Promise.all (index 2)` 似乎能帮助定位调用 `getUser` 的位置，但由于 [V8 中的另一个完全不同的 Bug](https://bugs.chromium.org/p/v8/issues/detail?id=9023)，`(index 2)` 实际上来自 V8 内部。
 
 </p>
 </details>
 
-### Code example: wrap async callback in a dummy async function before passing it as a sync callback
+### 代码示例：在传入期望同步回调的位置前，将异步回调包装在一个外层 async 函数中
 
 <details><summary>Javascript</summary>
 <p>
 
-*Note 1*: if you control the code of the function that would call the callback - just change that function to
-`async` and add `await` before the callback call. Below I assume that you are not in charge of the code that is calling
-the callback (or its change is unacceptable for example because of backward compatibility)
+*注 1*：如果你能控制调用该回调的函数代码，只需将那个函数改为 `async` 并在调用回调前加上 `await` 即可。下面我们假设你无法修改调用回调的代码（或出于向后兼容等原因无法修改它）。
 
-*Note 2*: quite often usage of async callback in places where sync one is expected would not work at all. This is not about
-how to fix the code that is not working - it's about how to fix stacktrace in case if code is already working as
-expected
+*注 2*：很多时候，在期望同步回调的地方使用异步回调根本无法正常工作。这里的讨论并非关于如何修复本身就无法运行的代码，而是关于在代码已经按预期运行的情况下，如何修复堆栈跟踪缺失的问题。
 
 ```javascript
 async function getUser (id) {
@@ -194,11 +188,11 @@ async function getUser (id) {
 
 const userIds = [1, 2, 0, 3]
 
-// 👍 now the line below is in the stacktrace
+// 👍 现在下面这一行会出现在堆栈跟踪中
 Promise.all(userIds.map(async id => await getUser(id))).catch(console.log)
 ```
 
-would log
+将输出日志
 
 ```
 Error: with all frames present
@@ -207,20 +201,18 @@ Error: with all frames present
     at async Promise.all (index 2)
 ```
 
-where thanks to explicit `await` in `map`, the end of the line `at async ([...])` would point to the exact place where
-`getUser` has been called
+在这里，得益于 `map` 中显式的 `await`，`at async ([...])` 这一行的末尾会精确指向调用 `getUser` 的位置。
 
-*Side-note*: if async function that wrap `getUser` lacks `await` before return (anti-pattern #1 + anti-pattern #3)
-then only one frame would be left in the stacktrace:
+*附注*：如果包裹 `getUser` 的 `async` 函数在 `return` 前缺少 `await`（反模式 #1 + 反模式 #3），那么堆栈跟踪中就只会剩下一帧：
 
 ```javascript
 [...]
 
-// 👎 anti-pattern 1 + anti-pattern 3 - only one frame left in stacktrace
+// 👎 反模式 1 + 反模式 3 —— 堆栈跟踪中仅剩一帧
 Promise.all(userIds.map(async id => getUser(id))).catch(console.log)
 ```
 
-would log
+将输出日志
 
 ```
 Error: [...]
@@ -232,54 +224,30 @@ Error: [...]
 
 <br/>
 
-## Advanced explanation
+## 深入解析
 
-The mechanisms behind sync functions stacktraces and async functions stacktraces in v8 implementation are quite different:
-sync stacktrace is based on **stack** provided by the operating system Node.js is running on (just like in most programming
-languages). When an async function is executing, the **stack** of the operating system is popping it out as soon as the
-function gets to its first `await`. So async stacktrace is a mix of operating system **stack** and a rejected
-**promise resolution chain**. Zero-cost async stacktraces implementation extends the **promise resolution chain**
-only when the promise is getting `awaited` <span>[¹](#1)</span>. Because only `async` functions may `await`,
-sync function would always be missing from async stacktrace if any async operation has been performed after the function
-has been called <span>[²](#2)</span>
+在 V8 的实现中，同步函数的堆栈跟踪机制与异步函数的堆栈跟踪机制截然不同：同步堆栈跟踪基于运行 Node.js 的操作系统所提供的**调用栈（stack）**（与大多数编程语言一致）。当一个 `async` 函数执行时，一旦它遇到第一个 `await`，操作系统**调用栈**就会将其弹出。因此，异步堆栈跟踪实际上是操作系统**调用栈**与被拒绝的 **Promise 解析链（promise resolution chain）**的结合体。零开销异步堆栈跟踪实现只会在 Promise 被 `await` 时才会扩展**Promise 解析链**<span>[¹](#1)</span>。由于只有 `async` 函数才能使用 `await`，如果在调用某个同步函数之后执行了任何异步操作，那么该同步函数必然会从异步堆栈跟踪中消失<span>[²](#2)</span>。
 
-### The tradeoff
+### 权衡取舍
 
-Every `await` creates a new microtask in the event loop, so adding more `await`s to the code would
-introduce some performance penalty. Nevertheless, the performance penalty introduced by network or
-database is [tremendously larger](https://colin-scott.github.io/personal_website/research/interactive_latency.html)
-so additional `await`s penalty is not something that should be considered during web servers or CLI
-development unless for a very hot code per request or command. So removing `await`s in
-`return await`s should be one of the last places to search for noticeable performance boost and
-definitely should never be done up-front
+每次使用 `await` 都会在事件循环（Event Loop）中创建一个新的微任务（microtask），因此在代码中添加更多 `await` 会带来一定的性能开销。然而，与网络或数据库带来的性能开销相比，这种差异[微乎其微](https://colin-scott.github.io/personal_website/research/interactive_latency.html)，所以在开发 Web 服务器或 CLI 工具时，除非是每次请求或命令都会频繁经过的极热路径代码，否则完全不需要考虑额外 `await` 的开销。因此，去掉 `return await` 中的 `await` 应该是最后才去寻找明显性能提升的地方，绝对不应该在初期就过早优化。
 
 
-### Why return await was considered as anti-pattern in the past
+### 为什么过去 return await 被视为反模式
 
-There is a number of [excellent articles](https://jakearchibald.com/2017/await-vs-return-vs-return-await/) explaining
-why `return await` should never be used outside of `try` block and even an
-[ESLint rule](https://eslint.org/docs/rules/no-return-await) that disallows it. The reason for that is the fact that
-since async/await become available with transpilers in Node.js 0.10 (and got native support in Node.js 7.6) and until
-"zero-cost async stacktraces" was introduced in Node.js 10 and unflagged in Node.js 12, `return await` was absolutely
-equivalent to `return` for any code outside of `try` block. It may still be the same for some other ES engines. This
-is why resolving promises before returning them is the best practice for Node.js and not for ECMAScript in general
+目前有很多[优秀的文章](https://jakearchibald.com/2017/await-vs-return-vs-return-await/)解释了为什么永远不应该在 `try` 代码块之外使用 `return await`，甚至还有一条专门禁止它的 [ESLint 规则](https://eslint.org/docs/rules/no-return-await)。原因在于，从 Node.js 0.10 借助转译器支持 async/await（以及 Node.js 7.6 提供原生支持）开始，一直到 Node.js 10 引入并在 Node.js 12 默认开启“零开销异步堆栈跟踪”之前，对于 `try` 代码块之外的任何代码，`return await` 与 `return` 的效果是完全等价的。在其他一些 ECMAScript 引擎中可能至今依然如此。这就是为什么在返回 Promise 前先将其解析是针对 Node.js 的最佳实践，而不一定适用于所有 ECMAScript 环境。
 
-### Notes:
+### 注释：
 
-1. One other reason why async stacktrace has such tricky implementation is the limitation that stacktrace
-must always be built synchronously, on the same tick of event loop <span id="a1">[¹](#1)</span>
-2. Without `await` in `throwAsync` the code would be executed in the same phase of event loop. This is a
-degenerated case when OS **stack** would not get empty and stacktrace be full even without explicitly
-awaiting the function result. Common usage of promises includes some async operations and so parts of
-the stacktrace would get lost
-3. Zero-cost async stacktraces still would not work for complicated promise usages e.g. single promise
-awaited many times in different places
+1. 异步堆栈跟踪实现如此棘手的另一个原因是：堆栈跟踪必须在同一个事件循环周期（tick）内以同步方式构建完成 <span id="a1">[¹](#1)</span>
+2. 如果 `throwAsync` 中没有 `await`，代码会在同一个事件循环阶段（phase）内同步执行完毕。这是一种退化情形：此时操作系统的**调用栈**尚未被清空，即使不显式 `await` 函数结果，堆栈跟踪也是完整的。而在常见的 Promise 用法中通常会包含异步操作，从而导致部分堆栈跟踪信息丢失
+3. 对于复杂的 Promise 用法（例如同一个 Promise 在多个不同位置被多次 `await`），零开销异步堆栈跟踪仍然无法生效
 
-### References:
-  <span id="1">1. </span>[Blog post on zero-cost async stacktraces in v8](https://v8.dev/blog/fast-async)
+### 参考资料：
+  <span id="1">1. </span>[关于 V8 零开销异步堆栈跟踪的博客文章](https://v8.dev/blog/fast-async)
   <br/>
 
-  <span id="2">2. </span>[Document on zero-cost async stacktraces with mentioned here implementation details](
+  <span id="2">2. </span>[包含本文所述实现细节的零开销异步堆栈跟踪设计文档](
     https://docs.google.com/document/d/13Sy_kBIJGP0XT34V1CV3nkWya4TwYx9L3Yv45LdGB6Q/edit
   )
   <br/>

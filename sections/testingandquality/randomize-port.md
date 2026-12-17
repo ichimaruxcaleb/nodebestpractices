@@ -1,24 +1,24 @@
-# Specify a port in production, randomize in testing
+# 在生产环境中指定端口，在测试环境中随机分配端口
 
 <br/><br/>
 
-### One Paragraph Explainer
+### 一段话解析
 
-When writing component/integration tests, the web server should be started by the tests in the same process - this opens the door for many desirable testing features like mocking, coverage, and more. In a multi-process test runner, multiple web server instances will be opened. If these instances try to open the same port, they will collide. In testing only, let the server randomize a port to prevent collisions. This can easily achieved by providing an [ephemeral port](https://en.wikipedia.org/wiki/Ephemeral_port), the number zero, so the operating system will allocate an available port 
+编写组件测试或集成测试时，应该由测试代码在同一进程中启动 Web 服务器——这为使用 Mock、测试覆盖率等众多实用的测试特性敞开了大门。在多进程测试运行器中，会同时启动多个 Web 服务器实例；如果这些实例都尝试监听同一个端口，就会发生端口冲突。因此，仅在测试环境中让服务器随机分配端口，即可避免此类冲突。这只需传入一个[临时端口（ephemeral port）](https://en.wikipedia.org/wiki/Ephemeral_port)（即数字 `0`）即可轻松实现，操作系统会自动分配一个可用端口。
 
 <br/><br/>
 
-### Code Example – starting the web server with testing in-mind
+### 代码示例 – 面向可测试性启动 Web 服务器
 
 ```javascript
 // api-under-test.js
 const initializeWebServer = async () => {
   return new Promise((resolve, reject) => {
-    // Fixed port in production, a zero port (ephemeral) for testing
+    // 生产环境使用固定端口，测试环境使用 0（临时端口）
     const webServerPort = process.env.PORT ? process.env.PORT : 0;
     expressApp = express();
     connection = expressApp.listen(webServerPort, () => {
-      // No port
+      // 无需指定端口
       resolve(expressApp);
     });
   });
@@ -26,6 +26,6 @@ const initializeWebServer = async () => {
 
 // test.js
 beforeAll(async () => {
-  expressApp = await initializeWebServer(); // No port
+  expressApp = await initializeWebServer(); // 无需指定端口
 });
 ```

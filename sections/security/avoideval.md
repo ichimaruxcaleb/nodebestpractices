@@ -1,22 +1,20 @@
-# 避免JS eval语法
+# 避免使用 JS `eval` 语句
 
-### 一段解释
+### 一段话解析
 
-`eval()`，`setTimeout()`和`setInterval()`是全局方法，经常在Node.js中被使用，它接收一个字符串参数，代表一个JavaScript表达式，语句，或者语句序列。使用这些函数的安全问题是, 不受信任的用户输入可能会发现进入代码执行的方式，从而导致危害服务器，因为评估用户代码实质上允许攻击者执行任何他可以的操作。对于这些用户输入可以传递给函数并执行的方法，建议重构代码，而不依赖于它们的使用。
+`eval()`、`setTimeout()`、`setInterval()` 和 `new Function()` 是在 Node.js 中经常用到的全局函数，它们可以接收一个表示 JavaScript 表达式、语句或语句序列的字符串参数。使用这些函数的安全隐患在于，不可信的用户输入有可能进入代码执行流程，进而导致服务器沦陷——因为执行用户提供的代码本质上就相当于允许攻击者执行你拥有权限的任意操作。建议重构代码，避免在可能传入并执行用户输入的场景下依赖这些函数。
 
 ### 代码示例
 
 ```javascript
-// 攻击者可能输入的恶意代码示例
+// 攻击者设法输入的恶意代码示例
 const userInput = "require('child_process').spawn('rm', ['-rf', '/'])";
 
-// 恶意代码被执行
+// 执行了恶意代码
 eval(userInput);
 ```
 
-### 其他博客作者的说法
+### 其他博主的观点
 
-摘自[Liran Tal](https://leanpub.com/nodejssecurity)的书籍Essential Node.js Security:
-> 从安全的角度出发，在JavaScript语法中，eval()可能是最让人不悦的函数。
-它将javascript字符串解析为文本，并将其作为javascript代码执行。
-和不受信任的用户输入掺和在一起，可能会发现使用eval()是一个导致灾难的方式，最终服务器遭受破坏。
+摘自 [Liran Tal](https://leanpub.com/nodejssecurity) 所著的《Essential Node.js Security》一书：
+> 从安全角度来看，`eval()` 函数可能是 JavaScript 中最令人避之不及的特性之一。它会将一个 JavaScript 字符串当作文本来解析，并像真正的 JavaScript 代码一样去执行它。如果再将其与可能流入 `eval()` 的不可信用户输入混在一起，无异于酿成一场灾难，最终可能导致服务器完全失陷。

@@ -1,40 +1,40 @@
-# 使用智能日志使你的应用程序变得清晰
+# 使用智能日志提升应用可观测性
 
 <br/><br/>
 
+### 一段话解释
 
-### 一段解释
+既然你本来就要输出日志，而且显然需要一个能够汇总生产信息的界面来追踪错误和核心指标（例如每小时发生了多少错误、哪个 API 端点响应最慢），何不投入适度精力搭建一套满足所有需求的健壮日志体系呢？实现这一目标需要在以下三个步骤中做出审慎决策：
 
-无论如何，您要打印日志，而且需要一些可以在其中跟踪错误和核心指标的接口来展示生产环境信息（例如，每小时发生了多少错误，最慢的API节点是哪一个）为什么不在健壮的日志框架中进行一些适度的尝试呢? 要实现这一目标，需要在三个步骤上做出深思熟虑的决定:
+**1. 智能记录日志（smart logging）** —— 最起码需要使用一款口碑良好的日志库，如 [Winston](https://github.com/winstonjs/winston) 或 [Bunyan](https://github.com/trentm/node-bunyan)，并在每个事务开始和结束时记录有意义的信息。建议将日志格式化为 JSON，并附带所有上下文属性（如用户 ID、操作类型等），以便运维团队根据这些字段采取行动。同时在每行日志中包含唯一的事务 ID（transaction ID），详情可参见下方的“在日志中写入 transaction-id”章节。最后还要考虑引入类似 Elastic Beat 的采集代理，用于记录内存和 CPU 等系统资源信息。
 
-**1. 智能日志** – 在最基本的情况下，您需要使用像[Winston](https://github.com/winstonjs/winston), [Bunyan](https://github.com/trentm/node-bunyan)这样有信誉的日志库，在每个事务开始和结束时输出有意义的信息。还可以考虑将日志语句格式化为JSON，并提供所有上下文属性（如用户id、操作类型等）。这样运维团队就可以在这些字段上操作。在每个日志行中包含一个唯一的transaction ID，更多的信息查阅条款 “Write transaction-id to log”。最后要考虑的一点还包括一个代理，它记录系统资源，如内存和CPU，比如Elastic Beat。
+**2. 智能聚合日志（smart aggregation）** —— 一旦服务器文件系统上积累了详尽的日志信息，下一步就是定期将它们推送到能够聚合、处理并可视化这些数据的系统中。例如，Elastic Stack 就是一个流行且免费的方案，提供了数据聚合和可视化所需的全部组件。许多商业产品也提供类似功能，还能大幅缩短配置时间并省去自托管成本。
 
-**2. 智能聚合** – 一旦您在服务器文件系统中有了全面的信息，就应该定期将这些信息推送到一个可以聚合、处理和可视化数据的系统中。例如，Elastic stack是一种流行的、自由的选择，它提供所有组件去聚合和产生可视化数据。许多商业产品提供了类似的功能，只是它们大大减少了安装时间，不需要主机托管。
-
-**3. 智能可视化** – 现在的信息是聚合和可搜索的, 一个可以满足仅仅方便地搜索日志的能力, 可以走得更远, 没有编码或花费太多的努力。我们现在可以显示一些重要的操作指标, 如错误率、平均一天CPU使用, 在过去一小时内有多少新用户选择, 以及任何其他有助于管理和改进我们应用程序的指标。
-
-<br/><br/>
-
-
-### 可视化示例: Kibana(Elastic stack的一部分)促进了对日志内容的高级搜索
-![Kibana facilitates advanced searching on log content](../../assets/images/smartlogging1.png "Kibana facilitates advanced searching on log content")
+**3. 智能可视化（smart visualization）** —— 现在日志已经完成聚合并支持检索，你可能已经满足于高效搜索日志的能力，但其实无需编写代码或投入过多精力，就能把价值发挥到极致。我们可以展示关键的运维与业务指标，例如错误率、全天平均 CPU 使用率、过去一小时内新增注册用户数，以及任何有助于治理和改进应用的指标。
 
 <br/><br/>
 
-### 可视化示例: Kibana(Elastic stack的一部分)基于日志来可视化数据
-![Kibana visualizes data based on logs](../../assets/images/smartlogging2.jpg "Kibana visualizes data based on logs")
+### 可视化示例：Kibana（Elastic Stack 的组成部分）支持对日志内容进行高级检索
+
+![Kibana 支持对日志内容进行高级检索](../../assets/images/smartlogging1.png "Kibana 支持对日志内容进行高级检索")
 
 <br/><br/>
 
-### 博客应用: Logger的需求
-摘自博客 [Strong Loop](https://strongloop.com/strongblog/compare-node-js-logging-winston-bunyan/):
+### 可视化示例：Kibana（Elastic Stack 的组成部分）基于日志实现数据可视化
 
-> 让我们识别一些需求（对于一个日志记录器来说）：
-> 1. 每条日志对应一个时间戳。这个很好解释 – 您应该能够判断每个日志条目出现的时间。
-> 2. 日志格式应该很容易被人和机器消化理解。
-> 3. 允许多个可配置的目标流。例如，您可能在一个文件中写入trace日志，但是当遇到错误时，将其写入相同的文件，然后写入错误日志文件并同时发送电子邮件...
- <br/><br/>
- 
+![Kibana 基于日志实现数据可视化](../../assets/images/smartlogging2.jpg "Kibana 基于日志实现数据可视化")
 
- 
+<br/><br/>
+
+### 博客摘录：日志记录器的要求
+
+摘自博客 [Strong Loop](https://strongloop.com/strongblog/compare-node-js-logging-winston-bunyan/)：
+
+> 让我们明确（日志记录器的）几项基本要求：
+> 1. 为每行日志添加时间戳。这一点不言自明——你必须能够判断每条日志条目发生的时间。
+> 2. 日志格式应同时易于人类阅读和机器解析。
+> 3. 支持配置多个目标输出流。例如，你可以将追踪日志写入某个文件，而在遇到错误时，除了写入该文件外，同时写入错误日志文件并发送告警邮件…
+
+<br/><br/>
+
 <br/><br/>

@@ -1,25 +1,25 @@
-# Include 3 parts in each test name
+# 在每个测试名称中包含 3 个部分
 
 <br/><br/>
 
-### One Paragraph Explainer
+### 一段话解释
 
-A test report should tell whether the current application revision satisfies the requirements for the people who are not necessarily familiar with the code: the tester, the DevOps engineer who is deploying and the future you two years from now. This can be achieved best if the tests speak at the requirements level and include 3 parts:
+测试报告应当能够向不一定熟悉代码的人员（包括测试人员、负责部署的 DevOps 工程师，以及两年后的你自己）清晰说明当前版本的应用是否满足业务需求。要做到这一点，最好的方式是让测试在需求层面上进行表达，并包含以下 3 个部分：
 
-(1) What is being tested? For example, the ProductsService.addNewProduct method
+（1）被测对象是什么？例如 `ProductsService.addNewProduct` 方法
 
-(2) Under what circumstances and scenario? For example, no price is passed to the method
+（2）在什么条件和场景下？例如未向该方法传入价格
 
-(3) What is the expected result? For example, the new product is not approved
+（3）预期结果是什么？例如新商品未通过审批
 
 <br/><br/>
 
-### Code example: a test name that includes 3 parts
+### 代码示例：包含 3 个部分的测试名称
 ```javascript
-//1. unit under test
+// 1. 被测单元
 describe('Products Service', () => {
   describe('Add new product', () => {
-    //2. scenario and 3. expectation
+    // 2. 测试场景与 3. 预期结果
     it('When no price is specified, then the product status is pending approval', () => {
       const newProduct = new ProductService().add(...);
       expect(newProduct.status).to.equal('pendingApproval');
@@ -30,12 +30,12 @@ describe('Products Service', () => {
 
 <br/><br/>
 
-### Code Example – Anti Pattern: one must read the entire test code to understand the intent 
+### 代码示例 – 反面模式：必须通读整个测试代码才能理解其意图
 ```javascript
 describe('Products Service', () => {
   describe('Add new product', () => {
     it('Should return the right status', () => {
-      //hmm, what is this test checking? what are the scenario and expectation?
+      // 嗯，这个测试在检查什么？场景和预期结果分别是什么？
       const newProduct = new ProductService().add(...);
       expect(newProduct.status).to.equal('pendingApproval');
     });
@@ -45,10 +45,10 @@ describe('Products Service', () => {
 
 <br/><br/>
 
-###  "Doing It Right Example: The test report resembles the requirements document"
+### “正确示例：测试报告形同需求文档”
 
- [From the blog "30 Node.js testing best practices" by Yoni Goldberg](https://medium.com/@me_37286/yoni-goldberg-javascript-nodejs-testing-best-practices-2b98924c9347)
+[摘自 Yoni Goldberg 的博客《30 个 Node.js 测试最佳实践》](https://medium.com/@me_37286/yoni-goldberg-javascript-nodejs-testing-best-practices-2b98924c9347)
 
- ![A test report example](../../assets/images/test-report-like-requirements.jpeg "A test report example")
+![测试报告示例](../../assets/images/test-report-like-requirements.jpeg "测试报告示例")
 
 <br/><br/>
